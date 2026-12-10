@@ -23,6 +23,8 @@ description: เขียน spec (SRS) พร้อม oracle (ผลที่�
 8. ส่ง **challenger** ตรวจค้าน (R2/R3) · แก้ตามข้อค้านหรือบันทึกเหตุผลที่ไม่รับ
 9. **lead-reviewer** ตรวจ scope (ส่วนเกิน · ช่องว่าง) → ขอ **ack** จาก owner-reviewer (skill `post`)
 
+> Claude Code: `/spec-challenge <การ์ด>` ทำขั้นนี้ทั้งช่วงแบบ workflow (agent หลายตัวพร้อมกัน · `docs/workflows.md`)
+
 ## output
 - `templates/spec.md` → `docs/specs/NNNN-slug.md` (`SP-NNNN` · มี test inventory และ traceability ในไฟล์เดียวกัน) · อัป HANDOFF
 

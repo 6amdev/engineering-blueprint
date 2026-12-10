@@ -23,6 +23,8 @@ description: ออกแบบก่อนเขียนโค้ด — ท�
 8. ส่ง **lead-reviewer** (และ challenger หากเสี่ยงสูง) รีวิว → แก้ → ยื่น owner-reviewer
 9. **หยุดรอคำว่า "go"** · บันทึกบนการ์ด (role · วัน · sha ของ brief) · ยังไม่ได้ go = ห้ามเขียนโค้ด
 
+> Claude Code: `/design-panel <การ์ด>` ทำขั้นนี้ทั้งช่วงแบบ workflow (agent หลายตัวพร้อมกัน · `docs/workflows.md`)
+
 ## output
 - ADR ใน `docs/decisions/` · design brief จาก `templates/design-brief.md` ใน `docs/specs/` (ลิงก์จากการ์ด) · แผนภาพ C4 (ถ้ามี)
 

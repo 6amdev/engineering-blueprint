@@ -22,6 +22,8 @@ description: เขียน CHANGELOG (Keep a Changelog) + release notes แล
 7. ตั้ง git tag `vX.Y.Z` ที่ sha ที่ deploy จริง (ในเครื่อง · push เมื่อสั่ง) · อัปเวอร์ชันในไฟล์ที่เกี่ยว
 8. ส่งต่อ skill `user-manual` ถ้าผู้ใช้เห็นความต่าง · อัป `docs/HANDOFF.md`
 
+> Claude Code: `/release-pack <การ์ด>` ทำขั้นนี้ทั้งช่วงแบบ workflow (agent หลายตัวพร้อมกัน · `docs/workflows.md`)
+
 ## output
 - `CHANGELOG.md` · `templates/release-notes.md` → `docs/releases/vX.Y.Z.md` · tag ในเครื่อง
 

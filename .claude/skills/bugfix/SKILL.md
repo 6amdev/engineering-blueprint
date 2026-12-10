@@ -23,6 +23,8 @@ description: แก้บั๊กแบบมีหลักฐาน — ท�
 8. UAT (skill `uat`) ยืนยันอาการหายตามขั้นทำซ้ำ → deploy (skill `deploy-request`)
 9. เพิ่มแถว traceability (`docs/documents.md`) · release notes ถ้าผู้ใช้เห็น · DoD · `docs/HANDOFF.md`
 
+> Claude Code: `/fix-bug <การ์ด>` ทำขั้นนี้ทั้งช่วงแบบ workflow (agent หลายตัวพร้อมกัน · `docs/workflows.md`)
+
 ## ออก
 - bug report ครบ · เทส RED→GREEN · ผลด่าน · sha ที่ขึ้น · CHANGELOG หัวข้อ `Fixed`
 

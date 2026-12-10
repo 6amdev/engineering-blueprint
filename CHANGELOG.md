@@ -1,6 +1,7 @@
 # Changelog (blueprint)
 
 ## Unreleased
+- **workflow 6 ตัวสำหรับ Claude Code** (`.claude/workflows/`): `/spec-challenge` · `/design-panel` · `/build` · `/fix-bug` · `/gates` · `/release-pack` · 1 ตัวต่อ 1 ช่วงระหว่างจุดอนุมัติ · agent หลายตัวพร้อมกัน แล้วหยุดถามที่จุดอนุมัติถัดไป · `/gates` บันทึกผลทุกรอบด้วย `gate.mjs` และให้ challenger ค้านผลผ่านที่ R2/R3 · เทส `npm run workflow:test` (agent ปลอม) · `docs/workflows.md`
 - **CI/CD พร้อมใช้ในทุกโปรเจกต์ใหม่:** `new-project` วาง `.github/workflows/ci.yml` (รัน lint · test · build ของโปรเจกต์ถ้ามี) · `.github/workflows/deploy.yml` (กดเอง · ตรวจด่านและคำอนุมัติด้วย `gate.mjs` · prod ผ่าน GitHub environment ที่ต้องมีคนอนุมัติ) · `scripts/deploy.sh` (ขึ้นแบบสลับ folder · เช็ค · ถอยเอง · rollback · มีเทส)
 - เปิด CI บน repo นี้ (`.github/workflows/ci.yml` · รันบน Linux ผ่าน) · แม่แบบ CI ใช้ Node 24 และ actions v7
 - กติกา: ตกลงแล้ว agent ตัดสินใจเอง — หลัง "go" เรื่องในสิ่งที่ตกลงแล้วไม่ต้องถามซ้ำ เขียนเหตุผลลงการ์ด ถามเฉพาะเรื่องที่ยังไม่ตกลง (owner, 2026-11-23) · `docs/workflow.md` · `AGENTS.md` · หัวข้อ "หยุดถาม" ของทุก skill

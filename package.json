@@ -10,6 +10,7 @@
     "docs:build": "vitepress build site",
     "docs:preview": "vitepress preview site",
     "gate:test": "node --test scripts/test/gate.test.mjs",
+    "workflow:test": "node --test scripts/test/workflows.test.mjs",
     "project:test": "node --test scripts/test/project.test.mjs"
   },
   "devDependencies": {

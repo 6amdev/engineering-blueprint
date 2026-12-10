@@ -34,6 +34,8 @@ planning ─▶ 0 intake ─▶ 1 requirements ─▶ 2 spec ─▶ 3 design ─
 | 8 release | release notes + CHANGELOG + คู่มือผู้ใช้ | `release-notes` · `user-manual` · tech-writer | `npm run docs:build` ผ่าน | ได้ถ้าผู้ใช้ไม่เห็นความต่าง |
 | 9 close | DoD + อัป HANDOFF + memory + commit | `handoff` · status-reporter | DoD ครบ | ไม่ |
 
+**Claude Code:** ช่วงระหว่างจุดอนุมัติแต่ละช่วงรันเป็น workflow ได้ (agent หลายตัวพร้อมกัน แล้วหยุดที่จุดอนุมัติถัดไป): ขั้น 2 `/spec-challenge` · 3 `/design-panel` · 4→5 `/build` · bug/hotfix `/fix-bug` · 5 `/gates` · 7–8 `/release-pack` ([`workflows.md`](workflows.md))
+
 ## รอบนอก workflow
 - **planning ก่อน intake** (skill `planning`): backlog `docs/backlog.md` → จัดลำดับ (RICE หรือ MoSCoW) → ขนาด T-shirt (S/M/L/XL) → roadmap → intake หยิบการ์ดบนสุดที่ไม่ติดอะไร · XL = แตกก่อนหยิบ
 - **retro หลัง release หรือทุก N การ์ด** (skill `retro`, `templates/retro.md`): ดู DORA + เหตุการณ์ → action ≤ 3 ข้อมีเจ้าของ · บทเรียน → ADR หรือข้อเสนอแก้ blueprint (เขียนเป็นหลักทั่วไปเท่านั้น)

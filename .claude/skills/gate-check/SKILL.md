@@ -32,6 +32,8 @@ description: ไล่ด่านทั้งหมดของงานชิ�
 7. บันทึกทุกผลด้วย `node scripts/gate.mjs add …` แล้วรัน `gate.mjs check <card> --stage uat` · FAIL = หยุด แก้ต้นเหตุ ไม่แก้ไฟล์ด่านให้ผ่าน
 8. ผ่านครบ → โพสต์สรุปผ่าน skill `post` · ไปขั้นถัดไป
 
+> Claude Code: `/gates <การ์ด>` ทำขั้นนี้ทั้งช่วงแบบ workflow (agent หลายตัวพร้อมกัน · `docs/workflows.md`)
+
 ## output
 - ตารางผลด่านบนการ์ด (หรือ `docs/gates/<card>.md`) · ใช้ `templates/card-post.md` เมื่อโพสต์
 

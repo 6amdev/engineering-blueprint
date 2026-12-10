@@ -9,7 +9,7 @@ Clone it, run one command, and get a project folder with rules, a workflow, docu
 
 > Status: v1.0.0. The principles come from experience of working as a team. Two full cycles have been run on local trials ([results](#trial-run)); it has not been used on a system with real users. The files in `docs/`, the skills and the templates are written in Thai; agents can still read and follow them, and reply in your language.
 
-**Contents:** [Why](#why) · [3 steps](#use-it-in-3-steps) · [How work flows](#how-one-piece-of-work-flows) · [What is asked](#what-is-asked-before-work-starts) · [How agents work together](#how-agents-work-together) · [Team principles](#team-principles) · [Worked example](#worked-example-meeting-room-booking) · [23 skills](#23-skills) · [16 agents](#16-agents) · [5 lanes](#five-lanes) · [Gates](#quality-gates) · [Trial run](#trial-run) · [Common commands](#common-commands)
+**Contents:** [Why](#why) · [3 steps](#use-it-in-3-steps) · [How work flows](#how-one-piece-of-work-flows) · [What is asked](#what-is-asked-before-work-starts) · [How agents work together](#how-agents-work-together) · [Team principles](#team-principles) · [Worked example](#worked-example-meeting-room-booking) · [23 skills](#23-skills) · [6 workflows](#6-workflows-claude-code) · [16 agents](#16-agents) · [5 lanes](#five-lanes) · [Gates](#quality-gates) · [Trial run](#trial-run) · [Common commands](#common-commands)
 
 ## Why
 AI writes code fast. Real work usually breaks on everything around the code:
@@ -229,6 +229,20 @@ Skills are markdown files in [`.claude/skills/`](.claude/skills/), so any tool c
 | | `handoff` | Saving state for the next person |
 | | `postmortem` | Blameless review of an incident |
 | | `retro` | Reviewing the cycle and improving the way of working |
+
+## 6 workflows (Claude Code)
+A skill is a manual walked one step at a time. A workflow is a script in [`.claude/workflows/`](.claude/workflows/) that runs many agents at once through a stretch that is already agreed, then stops at the next approval with questions. Approvals stay with people.
+
+| Type | Stage | What agents do at once |
+|---|---|---|
+| `/spec-challenge C-0001` | 2 spec | write the spec → 3 challengers attack it → fix → check against the brief |
+| `/design-panel C-0001` | 3 design | 3 designs → scored → ADR from the best |
+| `/build C-0001` | 4→5 | tests before code, item by item → then `/gates` |
+| `/fix-bug C-0002` | bug/hotfix | failing test for the symptom → 2 root-cause searches → smallest fix → `/gates` |
+| `/gates C-0001` | 5 gates | every gate checks at once → passes challenged → every round recorded → fix until pass or out of rounds |
+| `/release-pack C-0001` | 7–8 | deploy request · release notes · manual at once → rehearsed → fixed |
+
+Other tools use the skills with the same result. Details: [`docs/workflows.md`](docs/workflows.md) (Thai)
 
 ## 16 agents
 Role files are in [`.claude/agents/`](.claude/agents/). The model tier follows the difficulty of the job. None of them can approve for a person.

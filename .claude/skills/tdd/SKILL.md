@@ -22,6 +22,8 @@ spec + test inventory (`T-NNNN-NN`) · design brief ที่ได้ "go" (ง
 7. รันชุดเทสเต็มบน tip เทียบฐานข้อ 1 (มือหรือผล CI) — ไม่มีเทสล้มเพิ่ม
 8. commit เล็กตาม Conventional Commits → skill `gate-check`
 
+> Claude Code: `/build <การ์ด>` ทำขั้นนี้ทั้งช่วงแบบ workflow (agent หลายตัวพร้อมกัน · `docs/workflows.md`)
+
 ## output
 เทส + โค้ด · แผนเทส + ผล L1 ใน `docs/test-plans/` · หลักฐานก่อน/หลังแก้ + ผลเทียบชุดเทสเต็มบนการ์ด
 

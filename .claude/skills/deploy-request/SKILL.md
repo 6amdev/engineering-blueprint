@@ -24,6 +24,8 @@ description: จัดทำใบขอ deploy ที่ผู้อนุม�
 9. ตรวจใบด้วย checklist ท้าย skill นี้และด่าน DEP (`docs/gates.md`) · sha/ancestor ตรวจด้วย git หรือผล CI · ครบแล้วโพสต์ผ่าน skill `post`
 10. รอการอนุมัติเป็นคอมเมนต์ลงวัน + บทบาท + sha · deploy เฉพาะ sha ที่อนุมัติ · sha เปลี่ยน = ตรวจและขอใหม่
 
+> Claude Code: `/release-pack <การ์ด>` ทำขั้นนี้ทั้งช่วงแบบ workflow (agent หลายตัวพร้อมกัน · `docs/workflows.md`)
+
 ## output
 - `templates/deploy-request.md` → `docs/deploys/<card>-deploy-request.md` + โพสต์บนการ์ด
 

@@ -26,6 +26,7 @@ jobs:
           HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         run: node scripts/gate.mjs audit "$BASE..$HEAD"
       - run: npm run gate:test
+      - run: npm run workflow:test --if-present
       - run: npm run lint --if-present
       - run: npm test --if-present
       - run: npm run build --if-present
