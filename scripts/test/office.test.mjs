@@ -98,3 +98,12 @@ test('office.mjs: --once อ่านการ์ดจริง · --install-ho
   assert.deepEqual(cfg, { permissions: { allow: ['Bash(npm test)'] }, hooks: { Stop: [{ hooks: [{ type: 'command', command: 'echo mine' }] }] } });
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test('ทุกบทบาทมีโต๊ะในห้อง (ZONES ในหน้าเว็บ) · ห้องละไม่เกิน 4 โต๊ะ · ไม่ซ้ำ', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'scripts/office/index.html'), 'utf8');
+  const zones = [...html.slice(html.indexOf('const ZONES'), html.indexOf('];', html.indexOf('const ZONES'))).matchAll(/ids: \[([^\]]*)\]/g)]
+    .map((m) => [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]));
+  assert.equal(zones.length, 6);
+  for (const z of zones) assert.ok(z.length <= 4);
+  assert.deepEqual(zones.flat().sort(), ROLES.map((r) => r.id).sort());
+});
