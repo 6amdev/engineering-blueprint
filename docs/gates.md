@@ -45,9 +45,9 @@
 
 ### GATE-DESIGN (แบบก่อนโค้ด)
 - **เป้า:** ตัดสินใจโครงสร้างก่อนเขียน · มีเหตุผลรองรับ
-- **ใครตรวจ:** solution-architect เขียน · lead-reviewer รีวิว (ใช้ approval-rehearsal ซ้อมคำถามก่อนส่งได้) → **อนุมัติ:** Owner-reviewer พูดคำว่า **"go"**
+- **ใครตรวจ:** solution-architect เขียน · security-engineer ทำ threat model (R2/R3) · lead-reviewer รีวิว (ใช้ approval-rehearsal ซ้อมคำถามก่อนส่งได้) → **อนุมัติ:** Owner-reviewer พูดคำว่า **"go"**
 - **เปิด:** ทุกงานที่ทำขั้น 3
-- **ผ่านเมื่อ:** design brief 5–8 บรรทัด (ไฟล์ที่แตะ · ข้อมูลไหลยังไง · ทางถอย) · ADR ของการตัดสินใจที่มีผลระยะยาว · ระบุ interface ที่เปลี่ยน · ไม่มีข้อรีวิว High ค้าง
+- **ผ่านเมื่อ:** design brief 5–8 บรรทัด (ไฟล์ที่แตะ · ข้อมูลไหลยังไง · ทางถอย) · ADR ของการตัดสินใจที่มีผลระยะยาว · ระบุ interface ที่เปลี่ยน · ไม่มีข้อรีวิว High ค้าง · R2/R3: threat model STRIDE ในแบบ ครบทุก trust boundary และข้อ High/Critical มีวิธีรับมือ (NIST SSDF PW.1.1)
 - **หลักฐาน:** `docs/decisions/NNNN-*.md@sha` · comment "go" พร้อมวันที่ + บทบาท
 - **ไม่ผ่าน:** แก้แบบ แล้วขอ "go" ใหม่ · ห้ามเริ่มโค้ดระหว่างรอ
 
@@ -67,7 +67,7 @@
 - **ใครตรวจ:** security-engineer (skill `security-review`) → **อนุมัติ:** Dev (R1–R2) · คนที่ไม่ใช่ผู้เขียน (R3 · ทีมคนเดียวดู `docs/roles/README.md`)
 - **ระดับ:** R1 = checklist พื้นฐาน (secret · input · authz) · R2 = ASVS L1 · R3 = ASVS L2 ส่วนที่เกี่ยว · lane `hotfix` = เต็มเมื่อแตะเส้นทางเสี่ยงสูง (R3)
 - **ผ่านเมื่อ:** `npm run secret-scan` ผ่าน · ผ่าน checklist ตามระดับ · ไม่มีข้อ High/Critical (CVSS ≥ 7.0) เปิดค้าง · input ทุกจุดใหม่ validate ฝั่ง server · authz ตรวจทุก endpoint ใหม่ · ไม่ log ค่าลับ/PII
-- **หลักฐาน:** ตาราง finding (ข้อ · ระดับ · `file:line@sha` · สถานะ) · บรรทัดผล secret-scan
+- **หลักฐาน:** ตาราง finding (ข้อ · ระดับ · `file:line@sha` · สถานะ) · บรรทัดผล secret-scan · ลิงก์ผล SAST (CI job `sast` · CodeQL) ที่ sha เดียวกัน ไม่มี alert High ขึ้นไปเปิดค้าง · R2/R3: threat model จากขั้นออกแบบปิดครบ
 - **ไม่ผ่าน:** High/Critical = บล็อก กลับขั้น 4 · Medium = แก้ก่อน deploy หรือ Owner-reviewer รับความเสี่ยงเป็นลายลักษณ์ (ความเห็นลงวันที่ + ADR) · Low = เข้า backlog
 
 ### GATE-REGRESSION (regression-tester)
@@ -121,7 +121,7 @@
 - **เปิดเมื่อ:** เพิ่มหรืออัป dependency (บังคับใน lane `chore` ที่อัป dependency)
 - **ใครตรวจ:** security-engineer → **อนุมัติ:** Dev
 - **ผ่านเมื่อ:** SCA (เช่น `npm audit` หรือเทียบเท่า) ไม่มีช่องโหว่ High/Critical ที่ใช้ถึง · version ปักตายตัว + lockfile อัป · licence เข้ากับโปรเจกต์ (กรอกต่อโปรเจกต์: รายการ licence ที่รับได้) · package ยังมีคนดูแล (release ล่าสุด ≤ 12 เดือน) · ไม่ใช่ชื่อเลียนแบบ (typosquat) · SBOM อัปถ้าโปรเจกต์ทำ SBOM
-- **หลักฐาน:** คำสั่ง audit + บรรทัดสรุป · ตาราง package · version · licence · เหตุผลที่เพิ่ม
+- **หลักฐาน:** ลิงก์ CI ที่ขั้น `npm audit --omit=dev --audit-level=high` ผ่าน (แม่แบบ `templates/github-ci.yml`) · ตาราง package · version · licence · เหตุผลที่เพิ่ม · SBOM ออกเองทุก tag (`release.yml`)
 - **ไม่ผ่าน:** หาเวอร์ชันอื่น/ทางอื่น (stdlib ก่อน) · รับความเสี่ยงได้เฉพาะช่องโหว่ และต้องมี ADR · licence ขัดกันรับไม่ได้
 
 ### GATE-OBS (runbook-rehearsal / Ops)

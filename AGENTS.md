@@ -51,7 +51,7 @@ Ask for approval only at the points for the risk level (`docs/workflow.md` → �
 | Roles (owner · owner-reviewer · dev · frontend · ops) + virtual department of agents + RACI by team size | `docs/roles/` |
 | Cards on the default local board | `docs/cards/` |
 | How to post / ask / chase | `docs/posting.md` |
-| Git: branches, commits, PR, release, worktree, rollback, secret scan, board (Trello / GitHub Issues / none) | `docs/git.md` · hooks `.githooks/` · `scripts/board.mjs` · CI template `templates/github-ci.yml` |
+| Git: branches, commits, PR, release, worktree, rollback, secret scan, board (Trello / GitHub Issues / none) | `docs/git.md` · hooks `.githooks/` · `scripts/board.mjs` · CI template `templates/github-ci.yml` (secret-scan · SCA · SAST) · release `templates/github-release.yml` (build once on tag · SBOM · provenance) · `templates/CODEOWNERS` + `scripts/repo-check.mjs` (segregation of duties) |
 | DB scripts + approval | `docs/db-scripts.md` |
 | UAT · deploy · operations | `docs/uat.md` · `docs/deploy.md` · `docs/operations.md` |
 | Sessions, agents, boot, multi-tool use | `docs/agents.md` |

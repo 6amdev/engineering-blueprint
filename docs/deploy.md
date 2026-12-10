@@ -37,6 +37,9 @@ dev → UAT → prod
 - ขึ้นทีละเป้าหมาย ผ่านด่านก่อนไปต่อ · ห้ามข้ามเป้าหมาย
 - สิ่งที่ backward-compatible ขึ้นก่อน (DB additive → backend → frontend) · ลบของเก่าเป็นรอบแยกทีหลัง (expand/contract)
 - build artifact ครั้งเดียว ใช้ตัวเดิมทุกสภาพแวดล้อม (12-Factor: build/release/run แยก) ต่างกันเฉพาะ config
+  - ทำแล้วในแม่แบบ: push tag `v*` → `.github/workflows/release.yml` build + sha256 + SBOM (CycloneDX) + provenance (SLSA · repo public) เก็บใน GitHub Release
+  - `deploy.yml` ใส่ tag → ดึงไฟล์ของ tag → `sha256sum -c` + `gh attestation verify` → ขึ้น · **prod ต้องมี tag** · UAT ไม่ใส่ tag = build จาก branch (ทดลองเท่านั้น ห้ามใช้ผลนี้ขอขึ้น prod)
+  - ใบขอ deploy ระบุ tag + sha256 ของไฟล์ · Ops เทียบกับ Release ก่อนกด
 
 ## ด่านระหว่างขั้น
 ผ่านทุกข้อจึงไปเป้าหมายถัดไป · ไม่ผ่าน = หยุด → ถอย

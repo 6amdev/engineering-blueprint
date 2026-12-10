@@ -4,12 +4,14 @@
 #   1. GitHub → Settings → Environments → สร้าง uat และ prod · prod ติ๊ก Required reviewers = Ops + Owner-reviewer (คนกดอนุมัติก่อนรัน)
 #   2. ใส่ secrets ใน environment นั้น: DEPLOY_HOST · DEPLOY_USER · DEPLOY_SSH_KEY · DEPLOY_KNOWN_HOSTS · DEPLOY_PATH · HEALTH_URL
 #   3. กรอก scripts/deploy.sh ถ้าไม่ได้ขึ้นแบบ ssh + สลับ folder
+#   4. prod ขึ้นได้เฉพาะ tag (release.yml build ไว้แล้ว ใช้ไฟล์เดิม ไม่ build ใหม่) · ตรวจตั้งค่า repo ด้วย node scripts/repo-check.mjs
+#      ทีมคนเดียว: ตั้ง Settings → Variables → SOLO_TEAM = true (ข้ามด่านแยกหน้าที่ · ต้องมีบันทึก Owner รับความเสี่ยงบนการ์ด ซึ่งอ่อนกว่า)
 name: deploy
 on:
   workflow_dispatch:
     inputs:
       action:
-        description: deploy = ขึ้นโค้ดของ branch ที่เลือก · rollback = กลับไปชุดก่อนหน้า
+        description: deploy = ขึ้น tag ที่ใส่ (หรือ build จาก branch ที่เลือก เฉพาะ uat) · rollback = กลับไปชุดก่อนหน้า
         type: choice
         options: [deploy, rollback]
         default: deploy
@@ -18,11 +20,16 @@ on:
         type: choice
         options: [uat, prod]
         default: uat
+      tag:
+        description: tag ที่ขึ้น เช่น v1.4.0 (prod บังคับ · uat เว้นว่าง = build จาก branch ที่เลือก)
+        required: false
       card:
         description: การ์ดที่ขึ้น (เช่น C-0001) · rollback ไม่ต้องใส่
         required: false
 permissions:
   contents: read
+  actions: read # repo-check อ่านตั้งค่า environment
+  attestations: read
 concurrency:
   group: deploy-${{ inputs.target }} # ห้าม deploy ซ้อนกันบนเป้าเดียวกัน
   cancel-in-progress: false
@@ -34,9 +41,17 @@ jobs:
       ACTION: ${{ inputs.action }}
       TARGET: ${{ inputs.target }}
       CARD: ${{ inputs.card }}
+      TAG: ${{ inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
     steps:
+      - name: prod ขึ้นได้เฉพาะ tag
+        if: inputs.action == 'deploy'
+        run: |
+          [ -z "$TAG" ] || [[ "$TAG" =~ ^v[0-9]+.[0-9]+.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "tag ไม่ถูกรูปแบบ vX.Y.Z: $TAG"; exit 2; }
+          [ "$TARGET" != prod ] || [ -n "$TAG" ] || { echo "prod ต้องใส่ tag (build ครั้งเดียวตอน tag · docs/deploy.md)"; exit 2; }
       - uses: actions/checkout@v7
         with:
+          ref: ${{ inputs.action == 'deploy' && inputs.tag || github.ref }}
           fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
@@ -49,7 +64,18 @@ jobs:
           [ -n "$CARD" ] || { echo "ใส่การ์ดที่ขึ้น"; exit 2; }
           if [ "$TARGET" = prod ]; then stage=release; else stage=uat; fi
           node scripts/gate.mjs check "$CARD" --stage "$stage"
-      - if: inputs.action == 'deploy'
+      - name: แยกหน้าที่ (branch protection · CODEOWNERS · ผู้อนุมัติ prod) ตั้งไว้จริง
+        if: inputs.action == 'deploy' && inputs.target == 'prod' && vars.SOLO_TEAM != 'true'
+        run: node scripts/repo-check.mjs
+      - name: ดึง artifact ของ tag · ตรวจ sha256 + provenance
+        if: inputs.action == 'deploy' && inputs.tag != ''
+        run: |
+          gh release download "$TAG" -p "app-$TAG.tar.gz" -p "app-$TAG.tar.gz.sha256"
+          sha256sum -c "app-$TAG.tar.gz.sha256"
+          if [ "${{ github.event.repository.private }}" != true ]; then gh attestation verify "app-$TAG.tar.gz" --repo "$GITHUB_REPOSITORY"; fi
+          mkdir -p "${BUILD_DIR:-dist}" && tar -xzf "app-$TAG.tar.gz" -C "${BUILD_DIR:-dist}"
+      - name: build จาก branch (uat ที่ไม่ใส่ tag เท่านั้น)
+        if: inputs.action == 'deploy' && inputs.tag == ''
         run: npm run build --if-present
       - name: ขึ้นระบบ · เช็ค · ถอยเองเมื่อเช็คไม่ผ่าน
         env:
@@ -59,4 +85,4 @@ jobs:
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
           HEALTH_URL: ${{ secrets.HEALTH_URL }}
-        run: bash scripts/deploy.sh "$ACTION" "$TARGET" "$GITHUB_SHA"
+        run: bash scripts/deploy.sh "$ACTION" "$TARGET" "$(git rev-parse HEAD)" # sha ของ tag ไม่ใช่ของ branch ที่กดรัน

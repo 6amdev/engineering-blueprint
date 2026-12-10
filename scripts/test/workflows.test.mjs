@@ -162,6 +162,7 @@ for (const f of ['spec-challenge.js', 'design-panel.js']) {
       if (o.phase === 'grill') return { risk: 'R3', blocking: [], answered: [{ q: 'ใช้ DB อะไร', a: 'SQLite', source: 'docs/stack-decisions.md:4' }], updated: ['docs/glossary.md'] };
       if (o.agentType === 'challenger') return { issues: [], score: 7, breaks: [] };
       if (o.agentType === 'lead-reviewer') return { ok: true, gaps: [] };
+      if (o.phase === 'threat model') return { threats: [] };
       if (o.phase === 'เขียน spec') return { specPath: 'docs/specs/0001.md', questions: [] };
       if (o.phase === 'เสนอแบบ') return { name: o.label, summary: 's', tradeoffs: 't', reversible: 'easy', risks: [] };
       return { adr: 'docs/decisions/0002.md', brief: 'b', chosen: 'x', questions: [] };
@@ -170,3 +171,25 @@ for (const f of ['spec-challenge.js', 'design-panel.js']) {
     assert.ok(go.calls.filter((c) => c.agentType === 'challenger').every((c) => c.effort === 'high'), 'R3 → challenger คิดลึก');
   });
 }
+
+test('design-panel: R2/R3 ให้ security-engineer ทำ threat model STRIDE ก่อนเขียน ADR · R1 ข้าม', async () => {
+  const threat = { stride: 'E', threat: 'ผู้ใช้ทั่วไปเรียก API ของแอดมิน', where: 'API → สิทธิ์', mitigation: 'ตรวจ role ฝั่ง server ทุก route', severity: 'High' };
+  for (const risk of ['R1', 'R2']) {
+    const { out, calls } = await run('design-panel.js', 'C-0001', (p, o) => {
+      if (o.phase === 'grill') return { risk, blocking: [], answered: [], updated: [] };
+      if (o.phase === 'เสนอแบบ') return { name: o.label, summary: 's', tradeoffs: 't', reversible: 'easy', risks: [] };
+      if (o.phase === 'ให้คะแนน') return { score: 7, breaks: [] };
+      if (o.phase === 'threat model') return { threats: [threat] };
+      return { adr: 'docs/decisions/0002.md', brief: 'b', chosen: 'x', questions: [] };
+    });
+    const tm = calls.filter((c) => c.phase === 'threat model');
+    const adr = calls.find((c) => c.phase === 'เขียน ADR');
+    if (risk === 'R1') { assert.equal(tm.length, 0); assert.deepEqual(out.threats, []); assert.doesNotMatch(adr.prompt, /STRIDE/); continue; }
+    assert.equal(tm.length, 1);
+    assert.equal(tm[0].agentType, 'security-engineer');
+    assert.match(tm[0].prompt, /STRIDE/);
+    assert.ok(adr.prompt.includes('Threat model (STRIDE)'));
+    assert.ok(adr.prompt.includes(threat.mitigation), 'ADR ได้วิธีรับมือไปใส่แบบ');
+    assert.deepEqual(out.threats, [threat]);
+  }
+});

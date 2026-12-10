@@ -15,7 +15,7 @@
 | ระดับ R · lane | R1/R2/R3 · feature/change/bug/hotfix/chore |
 
 ## สิ่งที่จะ deploy
-- sha: `<full sha>` · branch/tag: <vX.Y.Z> · artifact: <ชื่อ/hash>
+- sha: `<full sha>` · tag: <vX.Y.Z-rc.N> (prod ต้องเป็น tag ที่ผ่าน UAT) · artifact: `app-<tag>.tar.gz` · sha256: `<digest จาก Release>` · SBOM: `sbom-<tag>.cdx.json`
 - เปลี่ยนอะไร (1–3 บรรทัด): <...>
 - migration / config / flag ที่ต้องทำ: <ลิสต์ · ย้อนได้ไหม>
 
@@ -33,6 +33,8 @@
 - [ ] code review อนุมัติ · R3 มีคนที่สอง (ทีมคนเดียว: บันทึก Owner รับความเสี่ยง ซึ่งอ่อนกว่า)
 - [ ] backup / snapshot ล่าสุดยืนยันแล้ว (ถ้าแตะข้อมูล)
 - [ ] sha ที่จะขึ้นและ sha ถอยเป็นค่าเต็ม และมีจริงใน repo
+- [ ] UAT ขึ้นจาก tag เดียวกันนี้ (ไฟล์เดียวกัน) · sha256 ในใบตรงกับ GitHub Release
+- [ ] `node scripts/repo-check.mjs` ผ่าน (แยกหน้าที่ตั้งไว้จริง) · ทีมคนเดียว: มีบันทึก Owner รับความเสี่ยง
 - [ ] กรอกต่อโปรเจกต์: คำสั่งตรวจของโปรเจกต์ (ถ้ามี) · ผล: <...>
 - [ ] ไม่มี incident เปิดอยู่ · อยู่ในช่วงเวลา deploy ที่ตกลง
 

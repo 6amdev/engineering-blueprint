@@ -1,5 +1,6 @@
 # CI — new-project วางไว้ที่ .github/workflows/ci.yml ให้แล้ว · ทำงานเองเมื่อ push ขึ้น GitHub (token ที่ push ต้องมีสิทธิ์ workflow: gh auth refresh -s workflow)
-# รัน lint · test · build ของโปรเจกต์เองถ้ามี script ชื่อนั้นใน package.json · ระบบที่ไม่ใช่ Node เพิ่มขั้นของตัวเองท้ายไฟล์
+# รัน lint · test · build ของโปรเจกต์เองถ้ามี script ชื่อนั้นใน package.json · ระบบที่ไม่ใช่ Node เพิ่มขั้นของตัวเองท้าย job check
+# ความปลอดภัยใน CI (NIST SSDF PW.7/PW.8): secret-scan · SCA (npm audit) · SAST (job sast) · SBOM ออกตอน tag (release.yml)
 name: ci
 on:
   pull_request:
@@ -20,6 +21,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run secret-scan
+      - name: SCA · dependency ที่ใช้ตอนรันต้องไม่มีช่องโหว่ระดับ high ขึ้นไป (GATE-DEPS)
+        run: npm audit --omit=dev --audit-level=high
       - name: gate audit
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
@@ -28,7 +31,23 @@ jobs:
       - run: npm run gate:test
       - run: npm run workflow:test --if-present
       - run: npm run office:test --if-present
+      - run: npm run repo:test --if-present
       - run: npm run lint --if-present
       - run: npm test --if-present
       - run: npm run build --if-present
       - run: npm run docs:build
+  # SAST: CodeQL ฟรีกับ repo public · repo private ต้องเปิด GitHub Code Security ก่อน (ไม่งั้น job นี้ไม่ผ่าน) หรือแทนด้วย semgrep
+  # ผลขึ้นที่ Security → Code scanning · PR ที่มีข้อ High ขึ้นไปไม่ผ่าน check "CodeQL" · หลักฐาน GATE-SEC = ลิงก์ผลนี้
+  sast:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: javascript-typescript,actions # กรอกต่อโปรเจกต์: ภาษาของระบบ (python · go · java-kotlin …)
+          build-mode: none
+          queries: security-extended
+      - uses: github/codeql-action/analyze@v4

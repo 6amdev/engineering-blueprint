@@ -1,6 +1,11 @@
 # Changelog (blueprint)
 
 ## Unreleased
+- **ปิดช่องว่าง "ต้องมี" 4 ข้อเทียบมาตรฐานองค์กร** (owner เลือก 2026-12-10 · `docs/standards-gap-2026-12-10.md`):
+  - CI สแกนเอง: SCA `npm audit --omit=dev --audit-level=high` + SAST CodeQL (job `sast`) · หลักฐาน GATE-SEC/DEPS = ลิงก์ CI
+  - build ครั้งเดียว: `templates/github-release.yml` → push tag `v*` บน main/hotfix ได้ไฟล์ + sha256 + SBOM (CycloneDX) + provenance · `deploy.yml` ดึงไฟล์ของ tag ตรวจแล้วขึ้น ไม่ build ใหม่ · prod ต้องมี tag
+  - threat model STRIDE ตอนออกแบบ (R2/R3): `/design-panel` ให้ security-engineer ไล่ภัยของแนวที่ชนะ · หัวข้อใหม่ใน `templates/design-brief.md` · เกณฑ์ GATE-DESIGN
+  - แยกหน้าที่บังคับได้: `templates/CODEOWNERS` · `scripts/repo-check.mjs` ตรวจ branch protection/ruleset + environment prod (ห้ามอนุมัติตัวเอง · tag เท่านั้น) · `deploy.yml` รันก่อน prod (ทีมคนเดียวตั้ง `SOLO_TEAM=true`)
 - **grill บังคับกับงานซับซ้อน** (owner, 2026-12-10): `/spec-challenge` และ `/design-panel` เริ่มด้วย grill เอกสารเทียบโค้ด — ตอบเองจาก repo พร้อมที่มา · ข้อที่คนต้องตัดสิน = หยุดก่อนเขียน (`needs-grill`) · `gate.mjs` ไม่ให้ R2/R3 ผ่านถ้า brief ไม่มีบรรทัด `grill:`
 - **model + effort รายบทบาท** (owner, 2026-12-10): ทุกไฟล์ agent มี `effort:` · ลด opus ที่ไม่จำเป็น (regression-tester · ตัวซ้อม → sonnet) · intake-analyst ขึ้นเป็น sonnet · R3 ยกขึ้นเองใน workflow · ขั้นจดผลใช้ haiku · ตาราง `docs/agents.md`
 - `/release-pack` ใช้ uat-release เขียนใบขอ deploy (ตรงกับ `docs/gates.md`)

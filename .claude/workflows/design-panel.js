@@ -6,6 +6,7 @@ export const meta = {
     { title: 'grill', detail: 'เจาะ spec เทียบโค้ด stack และ ADR' },
     { title: 'เสนอแบบ', detail: '3 แนว ไม่เห็นงานกัน' },
     { title: 'ให้คะแนน', detail: 'challenger หาจุดพังของแต่ละแนว' },
+    { title: 'threat model', detail: 'R2/R3: security-engineer ไล่ STRIDE ของแนวที่ชนะ' },
     { title: 'เขียน ADR' },
   ],
 }
@@ -19,6 +20,9 @@ const OPTION = { type: 'object', required: ['name', 'summary', 'tradeoffs', 'rev
   name: { type: 'string' }, summary: { type: 'string' }, tradeoffs: { type: 'string' }, cost: { type: 'string' },
   reversible: { type: 'string', enum: ['easy', 'hard'] }, risks: { type: 'array', items: { type: 'string' } } } }
 const SCORE = { type: 'object', required: ['score', 'breaks'], properties: { score: { type: 'integer', minimum: 1, maximum: 10 }, breaks: { type: 'array', items: { type: 'string' } } } }
+const THREATS = { type: 'object', required: ['threats'], properties: { threats: { type: 'array', items: { type: 'object', required: ['stride', 'threat', 'where', 'mitigation', 'severity'], properties: {
+  stride: { type: 'string', enum: ['S', 'T', 'R', 'I', 'D', 'E'] }, threat: { type: 'string' }, where: { type: 'string' }, mitigation: { type: 'string' },
+  severity: { type: 'string', enum: ['Low', 'Medium', 'High', 'Critical'] } } } } } }
 const ADR = { type: 'object', required: ['adr', 'brief', 'chosen', 'questions'], properties: { adr: { type: 'string' }, brief: { type: 'string' }, chosen: { type: 'string' }, questions: { type: 'array', items: { type: 'string' } } } }
 
 // R3: ยกบทบาทที่พลาดแล้วแพงขึ้นตัวแรง/คิดลึก · R1/R2 ใช้ค่าในไฟล์ agent (docs/agents.md "model และ effort")
@@ -52,11 +56,25 @@ const options = scored.filter(Boolean).sort((a, b) => b.score - a.score)
 if (!options.length) throw new Error('ไม่มีแบบที่เสนอสำเร็จ')
 log(options.map((o) => `${o.name}: ${o.score}/10`).join(' · '))
 
+// threat model ตอนออกแบบ (NIST SSDF PW.1.1) · R1 ข้าม · ข้อ High/Critical ต้องมีวิธีรับมือในแบบก่อน "go"
+let threats = []
+if (gr.risk !== 'R1') {
+  phase('threat model')
+  const tm = await agent(`การ์ด ${card}: ทำ threat model แบบ STRIDE ของแบบ "${options[0].name}": ${JSON.stringify(options[0])}
+อ่าน spec · brief · โค้ดที่เกี่ยว แล้วไล่ทุก trust boundary และเส้นทางข้อมูล (Spoofing · Tampering · Repudiation · Information disclosure · Denial of service · Elevation of privilege)
+ต่อข้อ: ภัย · เกิดที่ไหน · วิธีรับมือในแบบ · ความรุนแรง · ไม่มีภัยในหมวดไหนไม่ต้องใส่ · อ่านอย่างเดียว · ${RULES}`,
+    { phase: 'threat model', ...as('security-engineer', gr.risk), schema: THREATS })
+  if (!tm) throw new Error('threat model ไม่สำเร็จ')
+  threats = tm.threats
+  log(`threat model: ${threats.length} ข้อ · High ขึ้นไป ${threats.filter((t) => ['High', 'Critical'].includes(t.severity)).length}`)
+}
+
 phase('เขียน ADR')
 const adr = await agent(`การ์ด ${card}: เขียน ADR + design brief 5–8 บรรทัด ด้วย skill design
 แบบที่ได้คะแนนสูงสุดเป็นหลัก หยิบข้อดีของแนวอื่นมาเสริมได้ถ้าไม่ขัดกัน · ใส่ทางเลือกที่ไม่เลือกพร้อมเหตุผล และจุดพังที่ challenger เจอพร้อมวิธีรับมือ:
 ${JSON.stringify(options)}
+${threats.length ? `threat model (ใส่ในหัวข้อ "Threat model (STRIDE)" ของ design brief ทุกข้อ · High/Critical ต้องมีวิธีรับมือในแบบ): ${JSON.stringify(threats)}` : ''}
 เรื่องที่ต้องให้คนเลือก (ราคา ย้อนกลับยาก เปลี่ยนขอบเขต) = ใส่ questions · ไม่ commit · ${RULES}`,
   { phase: 'เขียน ADR', agentType: 'solution-architect', schema: ADR })
-return { card, options: options.map(({ name, score, reversible }) => ({ name, score, reversible })), ...adr,
+return { card, options: options.map(({ name, score, reversible }) => ({ name, score, reversible })), threats, ...adr,
   next: 'Owner-reviewer อ่าน design brief แล้วตอบ "go" (GATE-DESIGN) · แล้วรัน /build' }

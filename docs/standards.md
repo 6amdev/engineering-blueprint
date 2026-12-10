@@ -62,7 +62,7 @@
 ## OWASP ASVS / Top 10 · secret scanning · dependency audit · SBOM
 - ทุกงานไล่ OWASP Top 10 ส่วนที่เกี่ยว · ASVS ตามระดับ R: R1 checklist พื้นฐาน · R2 ASVS L1 · R3 ASVS L2
 - จัดระดับ finding ด้วย CVSS · High/Critical (≥ 7.0) บล็อก deploy
-- secret scan ทุก commit (hook `pre-commit`) · SCA ทุกครั้งที่ dependency เปลี่ยน · SBOM (CycloneDX หรือ SPDX) สร้างตอน release ถ้าองค์กรต้องการ
+- secret scan ทุก commit (hook `pre-commit`) · SCA ทุกครั้งที่ dependency เปลี่ยน · SBOM (CycloneDX) สร้างเองทุก tag (`release.yml`) · SAST (CodeQL) ทุก PR (`github-ci.yml` job `sast`)
 
 ## WCAG 2.2 AA
 - ทุก UI ที่ผู้ใช้เห็น: contrast · คีย์บอร์ด · focus · label · alt · เป้าแตะ ≥ 24px (แนะนำ 44px) · ไม่ใช้สีอย่างเดียวสื่อความหมาย

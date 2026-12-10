@@ -13,7 +13,8 @@
     "workflow:test": "node --test scripts/test/workflows.test.mjs",
     "office": "node scripts/office.mjs",
     "office:test": "node --test scripts/test/office.test.mjs",
-    "project:test": "node --test scripts/test/project.test.mjs"
+    "project:test": "node --test scripts/test/project.test.mjs",
+    "repo:test": "node --test scripts/test/repo-check.test.mjs"
   },
   "devDependencies": {
     "vitepress": "1.6.3"

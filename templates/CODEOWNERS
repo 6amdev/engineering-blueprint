@@ -1,0 +1,13 @@
+# CODEOWNERS — ใครต้องรีวิวไฟล์ไหนก่อน merge (ISO 27001 5.3 แยกหน้าที่) · new-project วางไว้ที่ .github/CODEOWNERS
+# กรอกต่อโปรเจกต์: แทน ORG/… ด้วยทีมหรือ username จริงบน GitHub (ใส่ใน repo ได้ ไม่ใช่ค่าลับ) · ผู้เขียน PR อนุมัติ PR ตัวเองไม่ได้
+# มีผลเมื่อ branch protection ของ main ติ๊ก "Require review from Code Owners" (ตรวจด้วย node scripts/repo-check.mjs)
+# บรรทัดล่างทับบรรทัดบน
+
+*                      @ORG/dev-reviewers
+# ด่าน · คำอนุมัติ · การตัดสินใจ · CI/CD · deploy = Owner-reviewer ต้องเห็น
+/docs/gates/           @ORG/owner-reviewers
+/docs/decisions/       @ORG/owner-reviewers
+/.github/              @ORG/owner-reviewers
+/scripts/deploy.sh     @ORG/owner-reviewers @ORG/ops
+/.claude/              @ORG/owner-reviewers
+/AGENTS.md             @ORG/owner-reviewers

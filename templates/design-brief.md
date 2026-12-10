@@ -41,6 +41,12 @@ flowchart LR
 - ข้อมูลไหลจาก <...> ไป <...> · ที่ไหนมี PII: <...>
 - authn/authz: <...> · trust boundary: <...> · secret เก็บที่: <ที่เก็บ ไม่ใช่ค่า>
 
+## Threat model (STRIDE · R2/R3 บังคับ · R1 ลบหัวข้อนี้)
+<!-- security-engineer ไล่ทุก trust boundary · ข้อ High/Critical ต้องมีวิธีรับมือในแบบก่อนขอ "go" · ห้ามใส่ช่องโหว่ของระบบจริงที่ยังเปิดอยู่ลงเอกสารที่ public -->
+| STRIDE | ภัย | เกิดที่ | วิธีรับมือในแบบ | ความรุนแรง |
+|---|---|---|---|---|
+| S/T/R/I/D/E | <...> | <ส่วน/เส้นทางข้อมูล> | <...> | Low/Medium/High/Critical |
+
 ## ทางเลือก + ADR
 - การตัดสินใจที่มีผลระยะยาวลง ADR: <ADR-NNNN> · ทางที่ไม่เลือก: <...>
 
@@ -53,5 +59,6 @@ flowchart LR
 - [ ] ตรงกับ spec ทุก FR · ไม่เพิ่มของนอก scope
 - [ ] มีภาพ context + container
 - [ ] ระบุ trust boundary + PII
+- [ ] R2/R3: threat model STRIDE ครบทุก trust boundary · ข้อ High/Critical มีวิธีรับมือ (security-engineer)
 - [ ] มีวิธีถอยที่ทดสอบได้
 - [ ] lead-reviewer รีวิวแบบแล้ว · ข้อค้านจาก challenger ปิดครบ (R2/R3)

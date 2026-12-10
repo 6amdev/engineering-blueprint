@@ -97,7 +97,7 @@ test('upgrade: ปฏิเสธเมื่อยังไม่พร้อ�
 
 test('โปรเจกต์ใหม่ได้ CI/CD พร้อมใช้: workflow ทั้งสอง · deploy.sh รันได้ · AGENTS บอกวิธีใช้', (t) => {
   const { pj } = setup(t);
-  for (const f of ['.github/workflows/ci.yml', '.github/workflows/deploy.yml', 'scripts/deploy.sh']) assert.ok(pj.has(f), f);
+  for (const f of ['.github/workflows/ci.yml', '.github/workflows/deploy.yml', '.github/workflows/release.yml', '.github/CODEOWNERS', 'scripts/deploy.sh']) assert.ok(pj.has(f), f);
   assert.match(pj.git('ls-files', '-s', 'scripts/deploy.sh'), /^100755/);
   assert.match(pj.read('.github/workflows/ci.yml'), /npm run build --if-present/);
   assert.match(pj.read('AGENTS.md'), /Actions → deploy/);

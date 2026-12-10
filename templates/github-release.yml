@@ -1,0 +1,48 @@
+# Release — build ครั้งเดียวตอน tag แล้วทุกสภาพแวดล้อมใช้ไฟล์เดิม (docs/deploy.md "build ครั้งเดียว") · new-project วางไว้ที่ .github/workflows/release.yml
+# ทำงานเองเมื่อ push tag vX.Y.Z (docs/git.md §5) · ได้ GitHub Release ที่มี app-<tag>.tar.gz + .sha256 + SBOM (CycloneDX) + provenance (SLSA)
+# tag ต้องอยู่บน main หรือ hotfix/* เท่านั้น · deploy.yml ดึงไฟล์นี้ไปขึ้น ไม่ build ใหม่
+# repo private: attestation ต้องใช้ GitHub Enterprise Cloud · แผนอื่นข้ามขั้นนั้นเอง (ยังมี sha256 ตรวจไฟล์)
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write # สร้าง Release
+  id-token: write # attestation
+  attestations: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: tag อยู่บน main หรือ hotfix/* เท่านั้น
+        run: |
+          git branch -r --contains "$GITHUB_SHA" | grep -Eq '^ *origin/(main|hotfix/.+)$' || { echo "tag $TAG ไม่ได้อยู่บน main หรือ hotfix/*"; exit 1; }
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run build --if-present
+      - name: แพ็ก artifact + sha256 + SBOM
+        run: |
+          [ -d "${BUILD_DIR:-dist}" ] || { echo "ไม่พบ ${BUILD_DIR:-dist} หลัง build (ตั้ง BUILD_DIR ให้ตรงโปรเจกต์)"; exit 1; }
+          tar -czf "app-$TAG.tar.gz" -C "${BUILD_DIR:-dist}" .
+          sha256sum "app-$TAG.tar.gz" > "app-$TAG.tar.gz.sha256"
+          npm version --no-git-tag-version --allow-same-version "${TAG#v}" >/dev/null # SBOM ต้องมี version ของระบบ
+          npm sbom --sbom-format cyclonedx --omit dev > "sbom-$TAG.cdx.json"
+          git checkout -- package.json package-lock.json
+      - name: provenance (SLSA)
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: app-${{ github.ref_name }}.tar.gz
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$TAG" "app-$TAG.tar.gz" "app-$TAG.tar.gz.sha256" "sbom-$TAG.cdx.json" --verify-tag --generate-notes

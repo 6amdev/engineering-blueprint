@@ -36,10 +36,13 @@ type: `feat` `fix` `docs` `style` `refactor` `perf` `test` `build` `ci` `chore` 
 2. PR บอก: การ์ด · scope ทำ / ไม่ทำ · หลักฐานเทส (RED → GREEN · ไม่มีเทสที่เคยผ่านแล้วกลับมาไม่ผ่าน · ลิงก์ผล CI) · ความเสี่ยง R · วิธีถอย
 3. CI ผ่าน (แม่แบบ `templates/github-ci.yml` · รวม `gate.mjs audit` · branch ต้องอัปเดตกับ `main` ก่อน squash ไม่งั้นโค้ดหลังรวมไม่ใช่โค้ดที่ตรวจ) + reviewer อย่างน้อย 1 (R3: คนที่ไม่ใช่ผู้เขียน + security-engineer) → **squash merge**
 4. ผู้เขียนไม่ approve งานตัวเอง (ทีมคนเดียว: ดู `docs/roles/README.md`) · แก้ตาม review เป็น commit ใหม่ ไม่ force-push ระหว่าง review
-- ตั้งบน GitHub (owner ทำ): protect `main` · require PR + CI + 1 review · ห้าม force-push · ลบ branch หลัง merge
+- ตั้งบน GitHub (owner ทำ ครั้งเดียว · ใช้ ruleset หรือ branch protection): `main` ต้องผ่าน PR + CI job `check` + 1 review จากคนที่ไม่ใช่ผู้เขียน · Require review from Code Owners (`.github/CODEOWNERS` จาก `templates/CODEOWNERS`) · Dismiss stale approvals · ห้าม force-push · ลบ branch หลัง merge
+- environment `prod`: Required reviewers = Ops + Owner-reviewer · Prevent self-review · Deployment branches and tags = tag `v*` เท่านั้น
+- ตรวจว่าตั้งจริง: `node scripts/repo-check.mjs` (อ่านอย่างเดียว · deploy.yml รันเองก่อนขึ้น prod) · ทีมคนเดียวตั้ง repo variable `SOLO_TEAM=true` แล้วใช้บันทึก Owner รับความเสี่ยงบนการ์ดแทน (อ่อนกว่า)
 
 ## 5. Release + tag
-- เวอร์ชันตาม SemVer จาก commit ตั้งแต่ tag ก่อน · `git tag -a vX.Y.Z -m "<สรุป>"` บน commit ที่ผ่าน UAT
+- เวอร์ชันตาม SemVer จาก commit ตั้งแต่ tag ก่อน · ก่อน UAT ติด `git tag -a vX.Y.Z-rc.N -m "<สรุป>"` บน `main` → `release.yml` build ครั้งเดียว ได้ GitHub Release (ไฟล์ + sha256 + SBOM + provenance)
+- UAT และ prod ขึ้น **tag เดียวกัน ไฟล์เดียวกัน** (`deploy.yml` ดึงไฟล์ของ tag ตรวจ sha256 แล้วขึ้น ไม่ build ใหม่) · UAT ไม่ผ่าน = แก้แล้วออก rc ใหม่ · ห้ามติด tag ใหม่บน commit เดิมแล้วขึ้น prod (build ใหม่ = คนละไฟล์กับที่ตรวจ)
 - CHANGELOG + release notes (skill `release-notes`) ออกพร้อม tag · deploy อ้าง tag + sha เสมอ ไม่อ้าง branch
 - hotfix: branch จาก tag → แก้ + เทส → tag PATCH → merge กลับ `main`
 

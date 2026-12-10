@@ -19,9 +19,10 @@ description: ออกแบบก่อนเขียนโค้ด — ท�
 4. **ADR** (รูปแบบ Nygard/MADR): บริบท · ทางเลือก · คำตัดสิน · ผลที่ตามมา · สถานะ · วันที่ → `docs/decisions/NNNN-slug.md`
 5. **C4**: ทำระดับ context/container เมื่อเพิ่มส่วนใหม่หรือเปลี่ยนการเชื่อมต่อ · component เฉพาะเมื่อซับซ้อน · เก็บเป็น text (Mermaid/PlantUML) ใน `docs/`
 6. **ข้อมูล/ความเสี่ยง**: โครงข้อมูลที่เปลี่ยน · migration ย้อนได้ไหม · ค่าลับอยู่ไหน · PII อะไร (→ เปิด GATE-PRIVACY) · ต้องใช้ dependency ใหม่ไหม (→ GATE-DEPS) · เส้นทางที่ต้อง perf (→ GATE-PERF)
-7. **design brief 5–8 บรรทัด** จาก `templates/design-brief.md`: ทำอะไร · ที่ไหน · ทำอย่างไร · ไม่ทำอะไร · เทสอะไร · rollback
-8. ส่ง **lead-reviewer** (และ challenger หากเสี่ยงสูง) รีวิว → แก้ → ยื่น owner-reviewer
-9. **หยุดรอคำว่า "go"** · บันทึกบนการ์ด (role · วัน · sha ของ brief) · ยังไม่ได้ go = ห้ามเขียนโค้ด
+7. **threat model (R2/R3 บังคับ)**: security-engineer ไล่ STRIDE ทุก trust boundary ของแบบที่เลือก → ตารางใน design brief · ข้อ High/Critical ต้องมีวิธีรับมือในแบบ ไม่งั้นยังไม่ขอ "go"
+8. **design brief 5–8 บรรทัด** จาก `templates/design-brief.md`: ทำอะไร · ที่ไหน · ทำอย่างไร · ไม่ทำอะไร · เทสอะไร · rollback
+9. ส่ง **lead-reviewer** (และ challenger หากเสี่ยงสูง) รีวิว → แก้ → ยื่น owner-reviewer
+10. **หยุดรอคำว่า "go"** · บันทึกบนการ์ด (role · วัน · sha ของ brief) · ยังไม่ได้ go = ห้ามเขียนโค้ด
 
 > Claude Code: `/design-panel <การ์ด>` ทำขั้นนี้ทั้งช่วงแบบ workflow (agent หลายตัวพร้อมกัน · `docs/workflows.md`)
 
@@ -29,7 +30,7 @@ description: ออกแบบก่อนเขียนโค้ด — ท�
 - ADR ใน `docs/decisions/` · design brief จาก `templates/design-brief.md` ใน `docs/specs/` (ลิงก์จากการ์ด) · แผนภาพ C4 (ถ้ามี)
 
 ## agents
-solution-architect (ร่าง) · challenger (ตรวจค้าน R3) · lead-reviewer (รีวิว) · approval-rehearsal (ซ้อมคำถามก่อนขอ "go")
+solution-architect (ร่าง) · security-engineer (threat model R2/R3) · challenger (ตรวจค้าน R3) · lead-reviewer (รีวิว) · approval-rehearsal (ซ้อมคำถามก่อนขอ "go")
 
 ## gates
 GATE-DESIGN: ผ่านรีวิว + owner-reviewer ให้ "go" · R3 ต้องมีผู้อนุมัติคนที่สอง หรือในทีมคนเดียว owner บันทึกการรับความเสี่ยง
@@ -40,5 +41,6 @@ GATE-DESIGN: ผ่านรีวิว + owner-reviewer ให้ "go" · R3 �
 ## checklist done
 - [ ] ทางเลือก ≥ 2 พร้อมข้อดีข้อเสีย · ADR เขียนแล้ว
 - [ ] C4 อัป (ถ้าโครงสร้างเปลี่ยน) · conditional gates ที่ต้องเปิดระบุแล้ว
+- [ ] R2/R3: threat model STRIDE ใน design brief · High/Critical มีวิธีรับมือ
 - [ ] design brief 5–8 บรรทัด · รีวิวผ่าน
 - [ ] "go" บันทึกบนการ์ด
