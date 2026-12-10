@@ -5,6 +5,7 @@ blueprint.config.json
 .claude/settings.local.json
 node_modules/
 .scratch/
+.office/
 .blueprint-upgrade/
 *.log
 site/.vitepress/cache/

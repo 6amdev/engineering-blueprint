@@ -244,6 +244,10 @@ skill คือคู่มือที่เดินทีละขั้น �
 
 เครื่องมืออื่นใช้ skill ได้ผลเท่ากัน · รายละเอียด [`docs/workflows.md`](docs/workflows.md)
 
+**ห้องทำงาน:** `npm run office` แล้วเปิด http://localhost:4610 เห็นแต่ละบทบาทนั่งทำงาน อ่าน หรือรอคนตอบ แมวเดินเพิ่มตามภาระงาน ([`docs/office.md`](docs/office.md))
+
+![ห้องทำงาน pixel](docs/images/office.png)
+
 ## agent 16 ตัว
 ไฟล์บทบาทอยู่ใน [`.claude/agents/`](.claude/agents/) · ระดับ model ตั้งตามความยากของงาน · ทุกตัวอนุมัติแทนคนไม่ได้
 

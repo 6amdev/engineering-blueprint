@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ห้องทำงาน</title>
+<style>
+  :root { --bg: #f4f1ea; --panel: #ffffff; --ink: #1f1d1a; --muted: #5f5a52; --line: #e2dccf; --chip: #efe9dc;
+    --work: #1f8f5f; --read: #2f6fb3; --wait: #b4561f; --done: #6b4fb3; --idle: #77716a; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #16151a; --panel: #1f1e25; --ink: #ece9e2; --muted: #a9a49b; --line: #32303a; --chip: #2a2831;
+    --work: #3ddc97; --read: #7ab4ff; --wait: #ffa62b; --done: #b9a0ff; --idle: #8d8880; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, "Noto Sans Thai", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 16px; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 12px; }
+  h1 { font-size: 20px; margin: 0; }
+  .load { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; }
+  .load span { background: var(--chip); border-radius: 999px; padding: 2px 10px; }
+  .stage { position: relative; background: #2b2633; border-radius: 10px; overflow: hidden; }
+  canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; cursor: pointer; }
+  .tip { position: absolute; pointer-events: none; background: rgba(20,18,24,.92); color: #fff; font-size: 12px; padding: 4px 8px; border-radius: 6px; max-width: 220px; display: none; }
+  .note { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+  .cols { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 16px; }
+  @media (min-width: 760px) { .cols { grid-template-columns: 3fr 2fr; } }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; min-width: 0; }
+  h2 { font-size: 15px; margin: 0 0 8px; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: grid; grid-template-columns: 12px 1fr auto; gap: 8px; align-items: start; padding: 6px 0; border-top: 1px solid var(--line); }
+  li:first-child { border-top: 0; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; margin-top: 6px; }
+  .who { font-weight: 600; }
+  .what { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+  .st { font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .st.working { color: var(--work); } .st.reading { color: var(--read); } .st.waiting { color: var(--wait); }
+  .st.done { color: var(--done); } .st.assigned { color: var(--ink); } .st.idle { color: var(--idle); font-weight: 400; }
+  .card { grid-template-columns: 1fr auto; }
+  code { font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="title">ห้องทำงาน</h1>
+    <div class="load" id="load"></div>
+  </header>
+  <div class="stage">
+    <canvas id="room" width="352" height="236" role="img" aria-label="ห้องทำงาน pixel: แต่ละบทบาทนั่งที่โต๊ะของตัวเอง แมวเดินไปมาตามจำนวนงาน"></canvas>
+    <div class="tip" id="tip"></div>
+  </div>
+  <p class="note" id="note"></p>
+  <div class="cols">
+    <section><h2>ใครทำอะไรอยู่</h2><ul id="desks"></ul></section>
+    <section><h2>การ์ดที่เปิดอยู่</h2><ul id="cards"></ul></section>
+  </div>
+</main>
+<script>
+'use strict';
+// ห้องทำงาน (scripts/office.mjs · docs/office.md) · ภาพวาดด้วยโค้ดทั้งหมด ไม่ใช้ไฟล์ภาพจากที่อื่น
+const W = 352, H = 236;
+const cv = document.getElementById('room'), g = cv.getContext('2d');
+g.imageSmoothingEnabled = false;
+const DEPT = { lead: '#ffa62b', intake: '#6f97ff', design: '#b48cff', dev: '#3ddc97', test: '#4ec9e8', sec: '#ff6b6b', review: '#f4d35e', ops: '#ff9466', docs: '#d8c3a5' };
+const STATE_TH = { working: 'กำลังทำ', reading: 'กำลังอ่าน', waiting: 'รอคนตอบ', done: 'เสร็จ', assigned: 'มีงานค้าง', idle: 'ว่าง' };
+const SKIN = ['#f2c9a0', '#d9a47a', '#b97a55', '#8a5a3c', '#f6d7b8'];
+const HAIR = ['#2b1d16', '#5a3a22', '#141414', '#a8642c', '#d8b35a', '#6b6b6b', '#3a2a4a'];
+const CAT = [['#f0a04b', '#c4741f'], ['#2a2a2e', '#111114'], ['#f2efe9', '#cfc8bd'], ['#9a9aa3', '#6d6d75'], ['#e8c9a0', '#2a2a2e']];
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+
+// --- ผังห้อง: โต๊ะ 6 · 6 · 5 + มุมพัก · ทางเดินแนวนอน = แถวที่นั่ง · ทางเดินแนวตั้ง = ช่องระหว่างโต๊ะ
+const COLX = [12, 68, 124, 180, 236, 292], ROWY = [78, 134, 190];
+const AISLES = ROWY.map((y) => y - 18), CORRIDORS = COLX.map((x) => x - 10).concat(W - 12);
+const slots = [];
+for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) if (!(r === 2 && c === 5)) slots.push({ x: COLX[c], y: ROWY[r] });
+const LOUNGE = { x: 300, y: 186 };
+
+let state = null, people = new Map(), cats = [], t0 = performance.now(), demo = /[?&]demo\b/.test(location.search);
+
+// --- ตัวละคร
+function person(d, i) {
+  const s = slots[i];
+  return { id: d.id, desk: d, i, slot: s, seat: { x: s.x + 11, y: s.y - 14 }, x: rnd(10, W - 24), y: pick(AISLES),
+    skin: SKIN[i % SKIN.length], hair: HAIR[(i * 3) % HAIR.length], shirt: DEPT[d.dept] || '#999', path: [], seated: false, wait: rnd(0, 2), face: 1 };
+}
+const aisleNear = (y) => AISLES.reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a));
+const corrNear = (x) => CORRIDORS.reduce((a, b) => (Math.abs(b - x) < Math.abs(a - x) ? b : a));
+function route(p, tx, ty) { // เดินตามทางเดิน: ลงทางเดินใกล้สุด → ช่องแนวตั้ง → แถวปลายทาง → จุดหมาย
+  const ay = aisleNear(p.y), ty2 = aisleNear(ty), cx = corrNear((p.x + tx) / 2);
+  p.path = ay === ty2 ? [{ x: p.x, y: ay }, { x: tx, y: ay }, { x: tx, y: ty }]
+    : [{ x: p.x, y: ay }, { x: cx, y: ay }, { x: cx, y: ty2 }, { x: tx, y: ty2 }, { x: tx, y: ty }];
+}
+const wantsSeat = (p) => p.desk.state !== 'idle';
+
+function stepPerson(p, dt) {
+  if (p.path.length) {
+    p.seated = false;
+    const n = p.path[0], dx = n.x - p.x, dy = n.y - p.y, d = Math.hypot(dx, dy), v = 42 * dt;
+    if (Math.abs(dx) > 0.5) p.face = dx > 0 ? 2 : 3; else if (Math.abs(dy) > 0.5) p.face = dy > 0 ? 1 : 0;
+    if (d <= v) { p.x = n.x; p.y = n.y; p.path.shift(); if (!p.path.length && wantsSeat(p) && p.x === p.seat.x && p.y === p.seat.y) { p.seated = true; p.face = 1; } }
+    else { p.x += (dx / d) * v; p.y += (dy / d) * v; }
+    return;
+  }
+  if (wantsSeat(p)) { if (!(p.x === p.seat.x && p.y === p.seat.y)) route(p, p.seat.x, p.seat.y); else { p.seated = true; p.face = 1; } return; }
+  p.seated = false;
+  if ((p.wait -= dt) > 0) return;
+  p.wait = rnd(2, 6);
+  if (Math.random() < 0.25) route(p, LOUNGE.x + rnd(-14, 14), LOUNGE.y - 10 + rnd(-4, 4));
+  else route(p, rnd(8, W - 18), pick(AISLES));
+}
+
+function px(x, y, w, h, c) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }
+function drawPerson(p, t) {
+  const x = Math.round(p.x), y = Math.round(p.y), st = p.desk.state;
+  const walking = p.path.length > 0, f = Math.floor(t * (walking ? 7 : st === 'working' ? 6 : 2)) % 2;
+  px(x + 1, y + 17, 8, 2, 'rgba(0,0,0,.25)');
+  // ขา (ซ่อนหลังโต๊ะตอนนั่ง)
+  if (!p.seated) { px(x + 2, y + 12, 2, 4 + (walking && f ? -1 : 0), '#2d2a40'); px(x + 6, y + 12, 2, 4 + (walking && !f ? -1 : 0), '#2d2a40'); }
+  px(x + 1, y + 6, 8, 7, p.shirt); px(x + 1, y + 12, 8, 1, 'rgba(0,0,0,.2)'); // ตัว
+  // แขน: พิมพ์ = ขยับขึ้นลงสลับ · อ่าน = ถือกระดาษ
+  if (p.seated && st === 'reading') { px(x + 2, y + 8, 6, 5, '#f4f1ea'); px(x + 3, y + 9, 4, 1, '#9aa'); px(x + 3, y + 11, 3, 1, '#9aa'); }
+  else if (p.seated && (st === 'working' || st === 'assigned')) { px(x, y + 8 + (f ? 1 : 0), 2, 3, p.skin); px(x + 8, y + 8 + (f ? 0 : 1), 2, 3, p.skin); }
+  else { px(x, y + 7, 1, 5, p.shirt); px(x + 9, y + 7, 1, 5, p.shirt); px(x, y + 11, 1, 1, p.skin); px(x + 9, y + 11, 1, 1, p.skin); }
+  // หัว
+  px(x + 2, y, 6, 6, p.skin); px(x + 2, y, 6, 2, p.hair);
+  if (p.face === 0) px(x + 2, y, 6, 5, p.hair);
+  else if (p.face === 1) { px(x + 1, y + 1, 1, 3, p.hair); px(x + 8, y + 1, 1, 3, p.hair); const blink = Math.floor(t * 0.7 + p.i) % 7 === 0; px(x + 3, y + 3, 1, blink ? 0 : 1, '#1a1a1a'); px(x + 6, y + 3, 1, blink ? 0 : 1, '#1a1a1a'); }
+  else { const e = p.face === 2 ? x + 6 : x + 3; px(p.face === 2 ? x + 2 : x + 7, y + 1, 1, 4, p.hair); px(e, y + 3, 1, 1, '#1a1a1a'); }
+}
+
+function drawDesk(s, d, t) {
+  const on = d && d.state !== 'idle', hot = d && (d.state === 'working' || d.state === 'reading');
+  px(s.x - 2, s.y - 2, 36, 3, '#4a3f55'); // เก้าอี้พิง (ข้างหลัง)
+  px(s.x, s.y, 32, 4, '#a5774f'); px(s.x, s.y + 4, 32, 8, '#8a5f3d'); px(s.x + 2, s.y + 12, 2, 5, '#5e4129'); px(s.x + 28, s.y + 12, 2, 5, '#5e4129');
+  // จอหันหน้าเข้าคนนั่ง: เห็นหลังจอ + แสงที่ขอบ
+  px(s.x + 12, s.y - 5, 9, 5, '#3a3a46'); px(s.x + 15, s.y - 3, 3, 2, '#55556a'); // laptop (หลังจอ)
+  if (on) { const glow = hot ? (Math.floor(t * 4) % 2 ? '#3ddc97' : '#2fbf80') : '#5a7d6d'; px(s.x + 11, s.y - 5, 1, 5, glow); px(s.x + 21, s.y - 5, 1, 5, glow); }
+  px(s.x + 25, s.y - 3, 4, 3, '#e8e2d6'); // แก้วกาแฟ
+  if (d && d.dept === 'lead') px(s.x, s.y + 4, 32, 1, '#ffa62b');
+}
+
+function bubble(p, t) {
+  const st = p.desk.state; if (!p.seated || !['waiting', 'done'].includes(st)) return;
+  const x = Math.round(p.x) - 2, y = Math.round(p.y) - 13 + (st === 'waiting' ? Math.round(Math.sin(t * 4)) : 0);
+  px(x, y, 14, 9, '#ffffff'); px(x + 3, y + 9, 3, 2, '#ffffff');
+  if (st === 'waiting') { for (let k = 0; k < 3; k++) px(x + 3 + k * 3, y + 4, 2, 2, Math.floor(t * 3) % 3 === k ? '#b4561f' : '#555'); }
+  else { px(x + 3, y + 4, 2, 2, '#6b4fb3'); px(x + 5, y + 6, 2, 1, '#6b4fb3'); px(x + 7, y + 2, 2, 4, '#6b4fb3'); px(x + 9, y + 1, 2, 2, '#6b4fb3'); }
+}
+
+// --- แมว: จำนวนตามภาระงาน · เดินเล่น นั่ง นอน · โต๊ะที่รอคนตอบ แมวชอบไปนั่งบนโต๊ะ
+function newCat(k, fromDoor) {
+  const [body, mark] = CAT[k % CAT.length];
+  return { k, body, mark, x: fromDoor ? W - 16 : rnd(10, W - 20), y: fromDoor ? 52 : rnd(40, H - 12), tx: 0, ty: 0, mode: 'sit', timer: rnd(0.3, 1.5), leaving: false, face: 1 };
+}
+function syncCats(n) {
+  const alive = cats.filter((c) => !c.leaving);
+  for (let k = alive.length; k < n; k++) cats.push(newCat(cats.length, true));
+  alive.slice(n).forEach((c) => { c.leaving = true; c.mode = 'walk'; c.tx = W + 10; c.ty = c.y; });
+}
+function stepCat(c, dt) {
+  if (c.mode === 'walk') {
+    const dx = c.tx - c.x, dy = c.ty - c.y, d = Math.hypot(dx, dy), v = (c.leaving ? 40 : 26) * dt;
+    if (Math.abs(dx) > 0.3) c.face = dx > 0 ? 1 : -1;
+    if (d <= v) { c.x = c.tx; c.y = c.ty; c.mode = Math.random() < 0.35 ? 'sleep' : 'sit'; c.timer = rnd(3, 9); }
+    else { c.x += (dx / d) * v; c.y += (dy / d) * v; }
+    return;
+  }
+  if ((c.timer -= dt) > 0) return;
+  c.mode = 'walk';
+  const waiting = [...people.values()].filter((p) => p.desk.state === 'waiting' && p.seated);
+  if (waiting.length && Math.random() < 0.5) { const p = pick(waiting); c.tx = p.slot.x + 2 + rnd(0, 6); c.ty = p.slot.y - 4; }
+  else if (Math.random() < 0.2) { c.tx = LOUNGE.x + rnd(-10, 10); c.ty = LOUNGE.y + rnd(2, 10); }
+  else { c.tx = rnd(8, W - 20); c.ty = rnd(36, H - 10); }
+}
+function drawCat(c, t) {
+  const x = Math.round(c.x), y = Math.round(c.y), b = c.body, m = c.mark, fl = c.face < 0;
+  const X = (dx, w = 1) => (fl ? x + 11 - dx - w + 1 : x + dx);
+  const f = Math.floor(t * 8 + c.k) % 2;
+  px(x + 1, y + 7, 10, 2, 'rgba(0,0,0,.22)');
+  if (c.mode === 'sleep') { px(X(1), y + 3, 10, 4, b); px(X(7), y + 2, 4, 3, b); px(X(1), y + 5, 3, 1, m); px(X(8), y + 3, 2, 1, '#333');
+    if (Math.floor(t * 1.5 + c.k) % 3 === 0) px(X(10), y - 3, 2, 2, '#cfd6ff'); return; }
+  const sitting = c.mode === 'sit';
+  px(X(2), y + (sitting ? 2 : 3), 7, sitting ? 5 : 4, b); px(X(3), y + (sitting ? 3 : 4), 3, 1, m); // ตัว
+  px(X(7), y, 4, 4, b); px(X(7), y - 1, 1, 1, b); px(X(10), y - 1, 1, 1, b); px(X(8), y + 1, 1, 1, '#2d6b3a'); px(X(10), y + 1, 1, 1, '#2d6b3a'); // หัว หู ตา
+  const tail = sitting ? Math.floor(t * 2 + c.k) % 2 : f;
+  px(X(0), y + (tail ? 1 : 2), 2, 1, b); px(X(1), y + 2, 1, 2, b);
+  if (!sitting) { px(X(2), y + 7, 1, 1 + f, m); px(X(4), y + 7, 1, 2 - f, m); px(X(7), y + 7, 1, 1 + f, m); px(X(9), y + 7, 1, 2 - f, m); }
+  else { px(X(7), y + 6, 1, 1, m); px(X(9), y + 6, 1, 1, m); }
+}
+
+// --- ห้อง
+function drawRoom(t) {
+  for (let y = 32; y < H; y += 8) px(0, y, W, 8, (y / 8) % 2 ? '#7a5b48' : '#80604c'); // พื้นไม้
+  for (let y = 32; y < H; y += 8) for (let x = ((y / 8) % 2) * 22; x < W; x += 44) px(x, y, 1, 8, '#6b4e3d');
+  px(0, 0, W, 32, '#3b3550'); px(0, 30, W, 2, '#2a253a');
+  // หน้าต่าง: ฟ้าเปลี่ยนสีช้า ๆ
+  const sky = ['#1d2b53', '#2a3a6b', '#ff9d6b', '#ffd27a'][Math.floor(t / 20) % 4];
+  for (const wx of [24, 136, 248]) { px(wx, 6, 72, 18, '#2a253a'); px(wx + 2, 8, 68, 14, sky); px(wx + 35, 8, 2, 14, '#2a253a'); px(wx + 2, 14, 68, 1, '#2a253a'); }
+  // นาฬิกา + กระดานการ์ด
+  px(118, 8, 10, 10, '#e8e2d6'); px(122, 10, 1, 4, '#333'); px(122, 13, 3 + (Math.floor(t) % 2), 1, '#333');
+  const open = state ? state.load.open : 0;
+  px(326, 6, 22, 20, '#e8e2d6'); for (let k = 0; k < Math.min(open, 12); k++) px(328 + (k % 4) * 5, 8 + Math.floor(k / 4) * 6, 4, 4, ['#ffd27a', '#7ab4ff', '#ff9d9d', '#9de0b6'][k % 4]);
+  // มุมพัก: โซฟา ต้นไม้ ที่นอนแมว
+  px(LOUNGE.x - 22, LOUNGE.y + 8, 30, 10, '#5d6fa8'); px(LOUNGE.x - 22, LOUNGE.y + 4, 30, 5, '#6f82be');
+  px(LOUNGE.x + 14, LOUNGE.y + 10, 16, 7, '#c86f4c'); px(LOUNGE.x + 16, LOUNGE.y + 11, 12, 4, '#f0c27b');
+  px(6, 40, 8, 10, '#9b6a3f'); px(3, 30, 14, 12, '#3f8f5a'); px(6, 26, 8, 6, '#4fae6e');
+  px(W - 8, 34, 8, 40, '#5b4b3c'); px(W - 7, 52, 2, 2, '#e2c26b'); // ประตู (แมวเข้าออก)
+}
+
+function frame(now) {
+  const t = (now - t0) / 1000, dt = Math.min(0.5, (now - (frame.last || now)) / 1000) /* หน้าต่างพื้นหลังได้แค่ ~1 เฟรม/วิ: ยังเดินทันเวลา */; frame.last = now;
+  people.forEach((p) => stepPerson(p, dt)); cats.forEach((c) => stepCat(c, dt));
+  cats = cats.filter((c) => !(c.leaving && c.x > W + 5));
+  drawRoom(t);
+  // วาดตามแกน y ให้ของที่อยู่หน้าบังของที่อยู่หลัง · คนที่นั่งอยู่ถูกโต๊ะบังครึ่งล่าง
+  const items = [];
+  slots.forEach((s, i) => { const d = state && state.desks[i]; items.push({ y: s.y + 4, draw: () => drawDesk(s, d, t) }); });
+  people.forEach((p) => items.push({ y: p.seated ? p.slot.y - 1 : p.y + 16, draw: () => drawPerson(p, t) }));
+  cats.forEach((c) => items.push({ y: c.y + 8 + (c.ty < c.y - 20 ? 0 : 0), draw: () => drawCat(c, t) }));
+  items.sort((a, b) => a.y - b.y).forEach((it) => it.draw());
+  people.forEach((p) => bubble(p, t));
+  requestAnimationFrame(frame);
+}
+
+// --- ข้อมูล
+function apply(s) {
+  state = s;
+  s.desks.forEach((d, i) => { if (i >= slots.length) return; const p = people.get(d.id); if (p) { p.desk = d; if (p.path.length && wantsSeat(p) && !p.headingSeat) { p.path = []; } p.headingSeat = wantsSeat(p); } else people.set(d.id, person(d, i)); });
+  syncCats(s.load.cats);
+  document.getElementById('title').textContent = `ห้องทำงาน · ${s.project || 'โปรเจกต์'}`;
+  const L = s.load;
+  document.getElementById('load').innerHTML = [`การ์ดเปิด ${L.open}`, `กำลังทำ ${L.active}`, `รอคนตอบ ${L.waiting}`, `แมว ${L.cats} ตัว`].map((x) => `<span>${x}</span>`).join('');
+  const order = { working: 0, reading: 1, waiting: 2, done: 3, assigned: 4, idle: 5 };
+  document.getElementById('desks').innerHTML = [...s.desks].sort((a, b) => order[a.state] - order[b.state]).map((d) =>
+    `<li><span class="dot" style="background:${DEPT[d.dept]}"></span><span><span class="who">${esc(d.name)}</span> <code>${esc(d.id)}</code><br><span class="what">${esc(d.label || '—')}</span></span><span class="st ${d.state}">${STATE_TH[d.state]}</span></li>`).join('');
+  document.getElementById('cards').innerHTML = s.cards.length ? s.cards.map((c) =>
+    `<li class="card"><span><span class="who">${esc(c.id)}</span> ${esc(c.title)}<br><span class="what">${esc(c.lane)} · ${esc(c.risk)}${c.asking ? ' · รอคนตอบ' : ''}</span></span><span class="st assigned">${esc(c.status)}</span></li>`).join('')
+    : '<li class="card"><span class="what">ยังไม่มีการ์ดที่เปิดอยู่</span></li>';
+  document.getElementById('note').textContent = demo ? 'ตัวอย่าง (ข้อมูลสมมติ) · เปิดจริง: node scripts/office.mjs'
+    : s.hooks ? `อัปเดต ${new Date(s.at).toLocaleTimeString('th-TH')} · การ์ด + เหตุการณ์จริงจาก Claude Code`
+    : `อัปเดต ${new Date(s.at).toLocaleTimeString('th-TH')} · ดูจากการ์ดอย่างเดียว · เห็นการทำงานจริง: node scripts/office.mjs --install-hooks`;
+}
+const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+// ตัวอย่าง: สุ่มงานให้เห็นทุกท่า (ไม่ต้องมี server)
+const DEMO_ROLES = [['main', 'session หลัก', 'lead'], ['intake-analyst', 'รับงาน', 'intake'], ['solution-architect', 'ออกแบบ', 'design'], ['challenger', 'ค้านแบบ', 'design'], ['implementer', 'เขียนโค้ด', 'dev'], ['test-engineer', 'เทส', 'test'], ['qa-engineer', 'QA', 'test'], ['regression-tester', 'ของเดิมไม่พัง', 'test'], ['security-engineer', 'ความปลอดภัย', 'sec'], ['lead-reviewer', 'รีวิวโค้ด', 'review'], ['approval-rehearsal', 'ซ้อมผู้อนุมัติ', 'review'], ['uat-release', 'ขึ้น UAT', 'ops'], ['runbook-rehearsal', 'ซ้อม runbook', 'ops'], ['prod-reader', 'อ่านข้อมูลจริง', 'ops'], ['tech-writer', 'เอกสาร', 'docs'], ['root-cause-analyst', 'หาต้นเหตุ', 'dev'], ['status-reporter', 'รายงาน', 'docs']];
+const DEMO_LABEL = { working: ['Edit src/booking.ts', 'Bash npm test', 'Write docs/specs/0001.md'], reading: ['Read docs/specs/0001.md', 'Grep "authz"', 'Read src/api.ts'], waiting: ['C-0001 รอ "go"', 'C-0002 รอ ACK scope'], done: ['เสร็จ'], assigned: ['C-0003 ระบบลางาน'], idle: [''] };
+let demoDesks = null;
+function demoState(k) {
+  const roll = () => pick(['working', 'working', 'reading', 'waiting', 'done', 'assigned', 'idle', 'idle', 'idle']);
+  demoDesks ??= DEMO_ROLES.map(([id, name, dept]) => ({ id, name, dept, state: 'idle', label: '', card: null }));
+  for (const d of k ? [pick(demoDesks), pick(demoDesks), pick(demoDesks)] : demoDesks) { d.state = roll(); d.label = pick(DEMO_LABEL[d.state]); }
+  const desks = demoDesks.map((d) => ({ ...d }));
+  const count = (s) => desks.filter((d) => d.state === s).length, open = 1 + (Math.floor(k / 3) % 6);
+  const cards = [['C-0001', 'ระบบจองห้องประชุม', 'build'], ['C-0002', 'แจ้งซ่อม', 'spec'], ['C-0003', 'ระบบลางาน', 'gates'], ['C-0004', 'กดบันทึกแล้วหน้าค้าง', 'build'], ['C-0005', 'รายงานสต็อก', 'design'], ['C-0006', 'อัปเดต dependency', 'uat']].slice(0, open).map(([id, title, status]) => ({ id, title, status, lane: 'feature', risk: 'R2', asking: status === 'spec' }));
+  const active = count('working') + count('reading');
+  return { project: 'ตัวอย่าง', at: new Date().toISOString(), desks, cards, load: { open, active, waiting: count('waiting'), cats: Math.min(12, Math.max(1, open + Math.ceil(active / 2))) } };
+}
+let demoK = 0;
+async function poll() {
+  if (!demo) { try { const r = await fetch('api/state', { cache: 'no-store' }); if (!r.ok) throw 0; apply(await r.json()); } catch { demo = true; } }
+  if (demo) apply(demoState(demoK++));
+  setTimeout(poll, demo ? 5000 : 2000);
+}
+
+// แตะหรือชี้ที่ตัวละคร = ชื่อ + งาน
+const tip = document.getElementById('tip');
+function hit(ev) {
+  const r = cv.getBoundingClientRect(), sx = (ev.clientX - r.left) * (W / r.width), sy = (ev.clientY - r.top) * (H / r.height);
+  const p = [...people.values()].find((q) => sx >= q.x - 2 && sx <= q.x + 12 && sy >= q.y - 2 && sy <= q.y + 18);
+  if (!p) { tip.style.display = 'none'; return; }
+  tip.textContent = `${p.desk.name} · ${STATE_TH[p.desk.state]}${p.desk.label ? ` · ${p.desk.label}` : ''}`;
+  tip.style.display = 'block';
+  tip.style.left = `${Math.min(ev.clientX - r.left + 8, r.width - 230)}px`; tip.style.top = `${Math.max(ev.clientY - r.top - 30, 4)}px`;
+}
+cv.addEventListener('pointermove', hit); cv.addEventListener('pointerdown', hit); cv.addEventListener('pointerleave', () => { tip.style.display = 'none'; });
+
+poll(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

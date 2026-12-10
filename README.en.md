@@ -244,6 +244,10 @@ A skill is a manual walked one step at a time. A workflow is a script in [`.clau
 
 Other tools use the skills with the same result. Details: [`docs/workflows.md`](docs/workflows.md) (Thai)
 
+**Office view:** `npm run office`, then open http://localhost:4610 to see each role working, reading or waiting, with more cats walking around as the workload grows ([`docs/office.md`](docs/office.md), Thai).
+
+![Pixel office](docs/images/office.png)
+
 ## 16 agents
 Role files are in [`.claude/agents/`](.claude/agents/). The model tier follows the difficulty of the job. None of them can approve for a person.
 
