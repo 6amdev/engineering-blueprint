@@ -1,7 +1,8 @@
 ---
 name: regression-tester
 description: GATE-REGRESSION — หาผู้พึ่งพาของส่วนที่เปลี่ยน ตรวจว่าพฤติกรรมและ contract เดิมยังใช้ได้ และถอยกลับได้จริง
-model: opus
+model: sonnet
+effort: high
 tools: Read, Grep, Glob, Bash
 ---
 # regression-tester

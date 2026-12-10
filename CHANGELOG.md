@@ -1,6 +1,10 @@
 # Changelog (blueprint)
 
 ## Unreleased
+- **grill บังคับกับงานซับซ้อน** (owner, 2026-12-10): `/spec-challenge` และ `/design-panel` เริ่มด้วย grill เอกสารเทียบโค้ด — ตอบเองจาก repo พร้อมที่มา · ข้อที่คนต้องตัดสิน = หยุดก่อนเขียน (`needs-grill`) · `gate.mjs` ไม่ให้ R2/R3 ผ่านถ้า brief ไม่มีบรรทัด `grill:`
+- **model + effort รายบทบาท** (owner, 2026-12-10): ทุกไฟล์ agent มี `effort:` · ลด opus ที่ไม่จำเป็น (regression-tester · ตัวซ้อม → sonnet) · intake-analyst ขึ้นเป็น sonnet · R3 ยกขึ้นเองใน workflow · ขั้นจดผลใช้ haiku · ตาราง `docs/agents.md`
+- `/release-pack` ใช้ uat-release เขียนใบขอ deploy (ตรงกับ `docs/gates.md`)
+- ห้องทำงาน: แบ่ง 6 ห้องตามฝ่าย มีประตูและทางเดิน · ป้ายใต้โต๊ะบอกตำแหน่ง + งานที่ทำ
 - **ห้องทำงาน pixel** (`npm run office` · `docs/office.md`): 17 โต๊ะตามบทบาท · ท่าทำงาน/อ่าน/รอคนตอบ/เสร็จ/ว่าง จากการ์ด + hook ของ Claude Code (เลือกเปิด · จดแค่ชื่อเครื่องมือและชื่อไฟล์) · แมวตามภาระงาน · ตัวอย่าง `/?demo` · เทส `npm run office:test`
 - **workflow 6 ตัวสำหรับ Claude Code** (`.claude/workflows/`): `/spec-challenge` · `/design-panel` · `/build` · `/fix-bug` · `/gates` · `/release-pack` · 1 ตัวต่อ 1 ช่วงระหว่างจุดอนุมัติ · agent หลายตัวพร้อมกัน แล้วหยุดถามที่จุดอนุมัติถัดไป · `/gates` บันทึกผลทุกรอบด้วย `gate.mjs` และให้ challenger ค้านผลผ่านที่ R2/R3 · เทส `npm run workflow:test` (agent ปลอม) · `docs/workflows.md`
 - **CI/CD พร้อมใช้ในทุกโปรเจกต์ใหม่:** `new-project` วาง `.github/workflows/ci.yml` (รัน lint · test · build ของโปรเจกต์ถ้ามี) · `.github/workflows/deploy.yml` (กดเอง · ตรวจด่านและคำอนุมัติด้วย `gate.mjs` · prod ผ่าน GitHub environment ที่ต้องมีคนอนุมัติ) · `scripts/deploy.sh` (ขึ้นแบบสลับ folder · เช็ค · ถอยเอง · rollback · มีเทส)

@@ -18,8 +18,8 @@ bug / hotfix: intake ─▶ /fix-bug ─▶ (/gates อยู่ในตัว)
 
 | คำสั่ง | ขั้น | ทำอะไร (agent พร้อมกัน) | จบที่ |
 |---|---|---|---|
-| `/spec-challenge C-0001` | 2 | solution-architect เขียน spec → challenger 3 มุม (ข้อมูลพร้อมกัน · สิทธิ์และความปลอดภัย · ขอบเขตและเกณฑ์) ค้านพร้อมกัน → แก้ → lead-reviewer ตรวจกับ brief | คำถาม + ขอ ACK scope |
-| `/design-panel C-0001` | 3 | architect 3 ตัวเสนอแบบคนละแนว (เรียบง่าย · เสี่ยงต่ำ · รองรับโต) → challenger ให้คะแนนแต่ละแนว → ADR + design brief จากแนวที่ดีที่สุด | ขอ "go" |
+| `/spec-challenge C-0001` | 2 | **grill brief เทียบโค้ดและเอกสาร (มีข้อที่คนต้องตัดสิน = หยุดถามก่อน)** → solution-architect เขียน spec → challenger 3 มุม (ข้อมูลพร้อมกัน · สิทธิ์และความปลอดภัย · ขอบเขตและเกณฑ์) ค้านพร้อมกัน → แก้ → lead-reviewer ตรวจกับ brief | คำถาม + ขอ ACK scope |
+| `/design-panel C-0001` | 3 | **grill spec เทียบโค้ด stack และ ADR** → architect 3 ตัวเสนอแบบคนละแนว (เรียบง่าย · เสี่ยงต่ำ · รองรับโต) → challenger ให้คะแนนแต่ละแนว → ADR + design brief จากแนวที่ดีที่สุด | ขอ "go" |
 | `/build C-0001` | 4→5 | แตกเกณฑ์ผ่านเป็นงานย่อย → implementer เขียนเทสก่อนโค้ดทีละข้อ (คนเขียนคนเดียว ไฟล์ไม่ชน) → `/gates` | ผลด่าน |
 | `/fix-bug C-0002` | bug/hotfix | เทสที่จำลองอาการ (RED) → root-cause-analyst 2 ตัวหาต้นเหตุแยกกัน → แก้น้อยที่สุด → `/gates` | ผลด่าน |
 | `/gates C-0001` | 5 | เจ้าของด่านทุกด่านตรวจพร้อมกัน → R2/R3: challenger ค้านทุกผลผ่าน → บันทึกด้วย `gate.mjs add` **ทุกรอบ** → ไม่ผ่าน = implementer แก้ → ตรวจทุกด่านใหม่ที่ sha ใหม่ | ผ่านครบ หรือครบรอบ |
@@ -27,7 +27,11 @@ bug / hotfix: intake ─▶ /fix-bug ─▶ (/gates อยู่ในตัว)
 
 ไม่มี workflow: intake · requirements · ui-design (ต้องคุยหรือให้คนเลือกภาพ) · UAT (ต้องมีหน้าจริงและคนรับ) · deploy (Ops กดเอง)
 
+## model และ effort
+ใช้ค่าในไฟล์ agent (ตารางใน `docs/agents.md`) · การ์ด R3 ยกบทบาทที่พลาดแล้วแพงขึ้นเอง (`UP` ในแต่ละไฟล์: implementer · test-engineer · regression-tester · root-cause-analyst · ตัวซ้อม → opus · challenger · lead-reviewer → คิดลึก) · ขั้นจด/อ่านไฟล์ใช้ haiku
+
 ## หยุดและส่งกลับเป็นคำถามเมื่อ
+- grill เจอข้อที่คนต้องตัดสิน (`status: needs-grill`) → session หลักไล่ถามทีละข้อด้วย skill `grill` แล้วรันใหม่
 - ยังไม่มีคำอนุมัติก่อนเขียนตามระดับ R · โค้ดยังไม่ commit (ด่านตรวจที่ sha)
 - งานต้องออกนอกขอบเขตหรือขัดกับที่ตกลง (`outOfScope`)
 - ครบจำนวนรอบ (`--max-rounds` ตอน `gate.mjs open`) หรือ `gate.mjs` จบด้วย exit 3 (เกินงบ)

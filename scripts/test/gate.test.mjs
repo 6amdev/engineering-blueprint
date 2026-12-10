@@ -24,7 +24,7 @@ function repo(t, { lane = 'feature', risk = 'R2' } = {}) {
   const card = (status) => write('docs/cards/C-0001.md', `# C-0001 · x\n\n- lane: ${lane}\n- R: ${risk}\n- status: ${status}\n- created: 2026-01-01\n`);
   const gate = (...a) => spawnSync(process.execPath, [path.join(dir, 'scripts/gate.mjs'), ...a], { cwd: dir, encoding: 'utf8' });
   const ok = (...a) => { const r = gate(...a); assert.equal(r.status, 0, `${a.join(' ')}\n${r.stdout}${r.stderr}`); return r; };
-  write('docs/requirements/0001.md', '# brief\n\n- ทำ: จองห้อง\n'); write('docs/stack-decisions.md', '| DB | SQLite |\n');
+  write('docs/requirements/0001.md', '# brief\n\n- ทำ: จองห้อง\n- grill: 2026-12-10 · ถาม 3 · ตอบจาก repo 5 · แก้ docs/glossary.md\n'); write('docs/stack-decisions.md', '| DB | SQLite |\n');
   card('build'); write('src/a.mjs', 'export const a = 1;\n');
   assert.equal(commit('chore: base').status, 0);
   return { dir, git, write, commit, card, gate, ok };
@@ -153,7 +153,8 @@ test('ยังมีข้อที่ไม่ได้ตอบใน brief �
   const r = repo(t); open(r);
   r.write('docs/stack-decisions.md', '| DB | ❓ |\n'); bad(r.gate('approve', 'C-0001', 'go', '--role', 'owner-reviewer', '--via', 'chat'), /ไม่ได้ตอบ/);
   r.write('docs/stack-decisions.md', '| DB | SQLite |\n'); r.write('docs/requirements/0001.md', '- ทำ: <…>\n'); bad(r.gate('approve', 'C-0001', 'go', '--role', 'owner-reviewer', '--via', 'chat'), /ไม่ได้ตอบ/);
-  r.write('docs/requirements/0001.md', '- ทำ: จองห้อง\n'); approve(r, 'go', 'owner-reviewer');
+  r.write('docs/requirements/0001.md', '- ทำ: จองห้อง\n'); bad(r.gate('approve', 'C-0001', 'go', '--role', 'owner-reviewer', '--via', 'chat'), /ต้อง grill/);
+  r.write('docs/requirements/0001.md', '- ทำ: จองห้อง\n- grill: 2026-12-10 · ถาม 2 · ตอบจาก repo 4\n'); approve(r, 'go', 'owner-reviewer');
   const q = repo(t); bad(q.gate('open', 'C-0001', '--budget-usd', '10', '--no-prod'), /brief/);
 });
 test('ลบหรือแก้บันทึกเดิมในไฟล์ด่าน = hook ปฏิเสธ (ต่อท้ายได้อย่างเดียว)', (t) => {
@@ -340,5 +341,14 @@ test('ซ่อนการแก้โค้ดด้วย assume-unchanged / 
     const r = repo(t); full(r);
     r.write('src/a.mjs', 'export const a = 7;\n'); r.git('update-index', flag, 'src/a.mjs');
     bad(r.gate('check', 'C-0001', '--stage', 'close'), /โค้ดเปลี่ยน/);
+  }
+});
+
+test('R2/R3 ที่ brief ยังไม่ได้ grill = ให้ go ไม่ได้ · R1 ไม่บังคับ', (t) => {
+  for (const [risk, blocked] of [['R2', true], ['R3', true], ['R1', false]]) {
+    const r = repo(t, { risk }); r.write('docs/requirements/0001.md', '# brief\n\n- ทำ: จองห้อง\n');
+    r.ok('open', 'C-0001', '--brief', 'docs/requirements/0001.md', '--budget-usd', '10', '--no-prod');
+    const out = r.gate('check', 'C-0001', '--stage', 'uat');
+    assert.equal(/ต้อง grill/.test(`${out.stdout}${out.stderr}`), blocked, risk);
   }
 });

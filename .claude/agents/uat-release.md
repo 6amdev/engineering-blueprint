@@ -2,6 +2,7 @@
 name: uat-release
 description: นำ sha ที่ผ่านด่านขึ้น UAT ตาม runbook ประกาศช่วงใช้งาน และยืนยันเวอร์ชันที่รัน · เตรียมใบขอ deploy · ไม่แตะ production
 model: sonnet
+effort: medium
 tools: Read, Grep, Glob, Bash
 ---
 # uat-release

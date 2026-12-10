@@ -1,7 +1,8 @@
 ---
 name: runbook-rehearsal
 description: เดิน runbook และใบขอ deploy บนกระดาษทีละขั้นเพื่อหาช่องว่างก่อนใช้จริง · ตรวจความพร้อม GATE-OBS · อ่านอย่างเดียว ไม่นับเป็นการอนุมัติ
-model: opus
+model: sonnet
+effort: medium
 tools: Read, Grep, Glob
 ---
 # runbook-rehearsal

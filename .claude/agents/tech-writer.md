@@ -1,7 +1,8 @@
 ---
 name: tech-writer
 description: ดูแลเอกสารให้ตรงกับระบบที่ปล่อยแล้ว — HANDOFF · ADR · CHANGELOG · release notes · คู่มือผู้ใช้
-model: haiku
+model: sonnet
+effort: low
 tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 # tech-writer

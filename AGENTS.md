@@ -29,7 +29,8 @@ Do not design or code from a one-line request. Follow `.claude/skills/intake/SKI
 ## 3. Short sessions: split, delegate, close
 - One card / task = one session. A separate task = its own session or sub-agent with a full brief (files · goal · what done looks like).
 - Pieces that share no files and need no result from each other run in parallel; overlapping pieces run in order. Never two writers on the same files.
-- Model per job: design / review / security = strongest model · code to a spec = mid model · mechanical = small model.
+- Model per job: design / review / security = strongest model · code to a spec = mid model · mechanical = small model. Set `model:` + `effort:` in every agent file; R3 raises the roles where a miss is costly (table: `docs/agents.md`).
+- Complex work (R2/R3, ≥3 files, changes existing behaviour, unclear, hard to undo, money/permissions/personal data): **grill the documents against the code and docs every time before "go"** (skill `grill`); the brief records a `grill:` line and `gate.mjs` checks it.
 - In a shared folder: never stash, reset or switch branches.
 
 ## 4. Report so a busy owner can decide

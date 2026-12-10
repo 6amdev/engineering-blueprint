@@ -125,3 +125,48 @@ test('build: เขียนทีละข้อ แล้วต่อ /gates �
   assert.equal(stop.subs.length, 0);
   assert.equal(stop.calls.filter((c) => c.phase === 'เขียน').length, 1);
 });
+
+test('agent ทุกตัวมี model และ effort ที่ใช้ได้ · workflow ส่ง model/effort ที่ใช้ได้เท่านั้น', () => {
+  for (const t of agentTypes) {
+    const head = fs.readFileSync(path.join(DIR, '../agents', `${t}.md`), 'utf8').split('\n---')[0];
+    assert.match(head, /^model: (opus|sonnet|haiku)$/m, `${t}: model`);
+    assert.match(head, /^effort: (low|medium|high)$/m, `${t}: effort`);
+  }
+  for (const f of files) {
+    for (const [, m] of src(f).matchAll(/model: '([^']+)'/g)) assert.ok(['opus', 'sonnet', 'haiku'].includes(m), `${f}: model ${m}`);
+    for (const [, e] of src(f).matchAll(/effort: '([^']+)'/g)) assert.ok(['low', 'medium', 'high', 'xhigh', 'max'].includes(e), `${f}: effort ${e}`);
+  }
+});
+
+test('gates: R3 ยก implementer/test-engineer เป็น opus และ challenger/lead-reviewer คิดลึก · R2 ใช้ค่าในไฟล์ agent', async () => {
+  for (const risk of ['R2', 'R3']) {
+    const { calls } = await run('gates.js', 'C-0001', gatesAgent({ s: scope({ risk }), gate: (g, r) => (g === 'VERIFY' && r === 1 ? { result: 'fail', evidence: 'mutation 3/6', fixes: ['เพิ่มเทส'] } : pass) }));
+    const by = (t) => calls.filter((c) => c.agentType === t);
+    const hi = risk === 'R3';
+    assert.equal(by('implementer')[0].model, hi ? 'opus' : undefined);
+    assert.equal(by('test-engineer')[0].model, hi ? 'opus' : undefined);
+    assert.equal(by('lead-reviewer')[0].effort, hi ? 'high' : undefined);
+    assert.equal(by('security-engineer')[0].model, undefined, 'security-engineer เป็น opus อยู่แล้วในไฟล์ agent');
+    assert.ok(calls.filter((c) => !c.agentType).every((c) => c.model === 'haiku' && c.effort === 'low'), 'งานบันทึก/อ่านการ์ดใช้ตัวเล็ก');
+  }
+});
+
+for (const f of ['spec-challenge.js', 'design-panel.js']) {
+  test(`${f}: grill ก่อน · มีข้อที่คนต้องตัดสิน = หยุดก่อนเขียน (ไม่เปลือง agent ตัวอื่น) · ไม่มี = ทำต่อ`, async () => {
+    const q = { q: 'ยกเลิกการจองได้ถึงเมื่อไหร่', why: 'กำหนดสถานะและเทส', options: ['ก่อนเริ่ม 1 ชม.', 'ก่อนเริ่มเท่านั้น'], recommend: 'ก่อนเริ่ม 1 ชม. เพราะ…' };
+    const stopAt = await run(f, 'C-0001', (p, o) => { if (o.phase === 'grill') return { risk: 'R2', blocking: [q], answered: [], updated: [] }; throw new Error(`ไม่ควรถึง ${o.phase}`); });
+    assert.equal(stopAt.out.status, 'needs-grill');
+    assert.equal(stopAt.calls.length, 1);
+    assert.match(stopAt.out.next, /skill grill/);
+    const go = await run(f, 'C-0001', (p, o) => {
+      if (o.phase === 'grill') return { risk: 'R3', blocking: [], answered: [{ q: 'ใช้ DB อะไร', a: 'SQLite', source: 'docs/stack-decisions.md:4' }], updated: ['docs/glossary.md'] };
+      if (o.agentType === 'challenger') return { issues: [], score: 7, breaks: [] };
+      if (o.agentType === 'lead-reviewer') return { ok: true, gaps: [] };
+      if (o.phase === 'เขียน spec') return { specPath: 'docs/specs/0001.md', questions: [] };
+      if (o.phase === 'เสนอแบบ') return { name: o.label, summary: 's', tradeoffs: 't', reversible: 'easy', risks: [] };
+      return { adr: 'docs/decisions/0002.md', brief: 'b', chosen: 'x', questions: [] };
+    });
+    assert.notEqual(go.out.status, 'needs-grill');
+    assert.ok(go.calls.filter((c) => c.agentType === 'challenger').every((c) => c.effort === 'high'), 'R3 → challenger คิดลึก');
+  });
+}

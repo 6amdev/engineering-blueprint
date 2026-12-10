@@ -19,6 +19,10 @@ if (!/^[A-Za-z][A-Za-z0-9]*-\d+$/.test(card)) throw new Error('ใช้: /gates
 
 const OWNER = { VERIFY: 'test-engineer', SEC: 'security-engineer', PRIVACY: 'security-engineer', DEPS: 'security-engineer', REGRESSION: 'regression-tester', REVIEW: 'lead-reviewer', UI: 'qa-engineer', PERF: 'qa-engineer', A11Y: 'qa-engineer', OBS: 'runbook-rehearsal' }
 const SKILL = { SEC: 'security-review', PRIVACY: 'security-review', DEPS: 'security-review', REVIEW: 'code-review', UI: 'uat', A11Y: 'uat', PERF: 'uat' }
+// R3: ยกบทบาทที่พลาดแล้วแพงขึ้นตัวแรง/คิดลึก · R1/R2 ใช้ค่าในไฟล์ agent (docs/agents.md "model และ effort")
+const UP = { implementer: { model: 'opus' }, 'test-engineer': { model: 'opus' }, 'regression-tester': { model: 'opus' }, 'root-cause-analyst': { model: 'opus' },
+  'runbook-rehearsal': { model: 'opus' }, 'approval-rehearsal': { model: 'opus' }, challenger: { effort: 'high' }, 'lead-reviewer': { effort: 'high' } }
+const as = (role, risk) => ({ agentType: role, ...(risk === 'R3' ? UP[role] ?? {} : {}) })
 const NO_CONDITIONAL = ['VERIFY', 'SEC', 'PRIVACY']
 
 const SCOPE = { type: 'object', required: ['sha', 'lane', 'risk', 'gates', 'maxRounds', 'clean'], properties: {
@@ -37,7 +41,7 @@ phase('อ่านการ์ด')
 const s = await agent(`การ์ด ${card}: อ่าน docs/gates/${card}.jsonl (เหตุการณ์ open ล่าสุด: lane · risk · gates · max_rounds และ raise ที่ตามมา) และ docs/cards/${card}.md
 ส่งกลับ: sha = git rev-parse HEAD · lane · risk ล่าสุด · gates = ด่านที่ต้องตรวจ: lane hotfix = VERIFY, REVIEW (+ SEC เมื่อ R3) · lane อื่น = VERIFY, SEC, REGRESSION, REVIEW · บวกด่านเงื่อนไขที่เปิดไว้ทั้งหมด
 maxRounds = max_rounds (ไม่มี = 3) · clean = git status --porcelain ไม่มีไฟล์โค้ดที่ยังไม่ commit (เอกสารใน docs/ ไม่นับ) · มีปัญหาอ่านไม่ได้ ใส่ problem
-อ่านอย่างเดียว ห้ามแก้ไฟล์`, { phase: 'อ่านการ์ด', schema: SCOPE, effort: 'low' })
+อ่านอย่างเดียว ห้ามแก้ไฟล์`, { phase: 'อ่านการ์ด', schema: SCOPE, model: 'haiku', effort: 'low' })
 if (!s) throw new Error('อ่านการ์ดไม่สำเร็จ')
 if (s.problem) return { card, status: 'stopped', ask: s.problem }
 if (!s.clean) return { card, status: 'stopped', ask: 'มีโค้ดที่ยังไม่ commit · ด่านตรวจที่ sha จึงต้อง commit ก่อนแล้วรัน /gates ใหม่' }
@@ -52,7 +56,7 @@ for (let round = 1; ; round += 1) {
 ${g === 'VERIFY' ? 'R2/R3: ลองใส่บั๊ก ≥ 5 แบบในโค้ดที่เปลี่ยน แล้วดูว่าเทสจับได้กี่แบบ ส่ง mutations เป็น "จับได้/ทั้งหมด" · ย้อนบั๊กลองคืนให้หมด ไม่เก็บการแก้ใด ๆ · เทสที่ขาดให้ใส่ใน fixes' : 'ห้ามแก้โค้ดหรือเทส'}
 ห้าม commit · ห้ามรัน gate.mjs add (workflow บันทึกเอง) · ${NO_CONDITIONAL.includes(g) ? 'ด่านนี้ห้ามผ่านแบบมีเงื่อนไข' : 'conditional ต้องมี owner และ due'}
 fixes = สิ่งที่ต้องแก้ให้ผ่าน เขียนให้คนแก้ทำตามได้ทันที · ${RULES}`,
-    { label: `${g} · รอบ ${round}`, phase: 'ตรวจด่าน', agentType: OWNER[g], schema: RESULT, ...(g === 'VERIFY' ? { isolation: 'worktree' } : {}) })))
+    { label: `${g} · รอบ ${round}`, phase: 'ตรวจด่าน', ...as(OWNER[g], s.risk), schema: RESULT, ...(g === 'VERIFY' ? { isolation: 'worktree' } : {}) })))
 
   const round_ = {}
   s.gates.forEach((g, i) => {
@@ -67,7 +71,7 @@ fixes = สิ่งที่ต้องแก้ให้ผ่าน เข�
     const passed = s.gates.filter((g) => round_[g].result === 'pass')
     const doubts = await parallel(passed.map((g) => () => agent(`ด่าน GATE-${g} ของการ์ด ${card} ที่ sha ${sha} ให้ผลผ่าน หลักฐาน: ${round_[g].evidence}
 หน้าที่: หาสิ่งที่ด่านนี้พลาดตามเกณฑ์ใน docs/gates.md · missed = true ได้เฉพาะเมื่อมีหลักฐานจริง (file:line@sha หรือคำสั่ง + ผล) · ไม่แน่ใจ = false · อ่านอย่างเดียว`,
-      { label: `ค้าน ${g}`, phase: 'ค้านผลผ่าน', agentType: 'challenger', schema: DOUBT })))
+      { label: `ค้าน ${g}`, phase: 'ค้านผลผ่าน', ...as('challenger', s.risk), schema: DOUBT })))
     passed.forEach((g, i) => {
       const d = doubts[i]
       if (d?.missed && d.evidence) round_[g] = { result: 'fail', evidence: `challenger: ${d.evidence}`, fixes: d.fixes ?? [] }
@@ -79,7 +83,7 @@ fixes = สิ่งที่ต้องแก้ให้ผ่าน เข�
 ${recordable.map((g) => JSON.stringify({ gate: g, by: OWNER[g], ...round_[g], fixes: undefined })).join('\n')}
 แต่ละบรรทัด: node scripts/gate.mjs add ${card} <gate> <result> --by <by> --evidence "<evidence>" --sha ${sha} [--mutations ..] [--owner .. --due ..] [--note ..]
 stop = true เมื่อคำสั่งใดจบด้วย exit 3 (เกินงบหรือเกินรอบ) หรือ exit 1/2 · output = บรรทัดผลสุดท้ายของแต่ละคำสั่ง · ห้ามแก้ไฟล์ด่านเอง`,
-    { label: `บันทึกรอบ ${round}`, phase: 'บันทึก', schema: RECORD, effort: 'low' }) : null
+    { label: `บันทึกรอบ ${round}`, phase: 'บันทึก', schema: RECORD, model: 'haiku', effort: 'low' }) : null
   Object.assign(final, round_)
   history.push({ round, sha, results: Object.fromEntries(s.gates.map((g) => [g, round_[g].result])) })
   if (rec?.stop) return { card, sha, status: 'stopped', history, final, ask: `gate.mjs หยุด: ${rec.output} · ขอคำตัดสินเรื่องงบหรือจำนวนรอบ` }
@@ -94,12 +98,12 @@ stop = true เมื่อคำสั่งใดจบด้วย exit 3 (�
 ${fixes.join('\n')}
 ทำตาม skill tdd: เทสที่จับปัญหาต้องไม่ผ่านก่อนแก้ (เก็บผล RED) แล้วแก้ให้ผ่าน · รันชุดเทสเต็ม · commit แบบ Conventional Commits ให้ hook ผ่าน
 ข้อที่อยู่ใน brief/spec/แบบที่ตกลงแล้ว ตัดสินเองแล้วเขียนเหตุผลสั้น ๆ ลงการ์ด (docs/workflow.md) · ข้อที่ต้องออกนอกขอบเขตหรือขัดกับที่ตกลง = ไม่แก้ ใส่ใน outOfScope
-ส่ง sha หลัง commit · ${RULES}`, { label: `แก้รอบ ${round}`, phase: 'แก้', agentType: 'implementer', schema: FIX })
+ส่ง sha หลัง commit · ${RULES}`, { label: `แก้รอบ ${round}`, phase: 'แก้', ...as('implementer', s.risk), schema: FIX })
     if (!fx) return { card, sha, status: 'stopped', history, final, ask: 'implementer ไม่ส่งผล · ดูการ์ดแล้วสั่งรันใหม่' }
     if (fx.outOfScope.length) return { card, sha, status: 'stopped', history, final, ask: `ต้องตัดสินเรื่องนอกขอบเขต: ${fx.outOfScope.join(' · ')}` }
     sha = fx.sha // โค้ดเปลี่ยน = ตรวจทุกด่านใหม่ที่ sha นี้ (docs/gates.md)
   }
 }
 
-const check = await agent(`รัน node scripts/gate.mjs check ${card} --stage uat แล้วส่งบรรทัดผลทั้งหมดกลับเป็นข้อความ · ห้ามแก้ไฟล์`, { label: 'check uat', phase: 'บันทึก', effort: 'low' })
+const check = await agent(`รัน node scripts/gate.mjs check ${card} --stage uat แล้วส่งบรรทัดผลทั้งหมดกลับเป็นข้อความ · ห้ามแก้ไฟล์`, { label: 'check uat', phase: 'บันทึก', model: 'haiku', effort: 'low' })
 return { card, sha, status: 'pass', history, final, check, next: 'ขอตรวจรับผลด่าน (skill post) · คำอนุมัติเป็นของคน' }

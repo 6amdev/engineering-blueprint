@@ -2,6 +2,7 @@
 name: root-cause-analyst
 description: วิเคราะห์สาเหตุรากของ bug/incident จากหลักฐาน (ทำซ้ำ · log · ประวัติ git) และเสนอเทสที่ควรจับได้ · ไม่แก้โค้ดหรือข้อมูล
 model: sonnet
+effort: medium
 tools: Read, Grep, Glob, Bash
 ---
 # root-cause-analyst

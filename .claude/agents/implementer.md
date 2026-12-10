@@ -2,6 +2,7 @@
 name: implementer
 description: ลงมือเขียนโค้ดหลังแบบได้ "go" โดยเริ่มจากเทสที่มาจาก spec · แก้เท่าที่จำเป็น ไม่ทำให้ของเดิมเสีย
 model: sonnet
+effort: medium
 tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 # implementer

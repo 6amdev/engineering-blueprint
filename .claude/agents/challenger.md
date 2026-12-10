@@ -2,6 +2,7 @@
 name: challenger
 description: ตรวจค้าน spec และแบบก่อนเขียนโค้ด — หาเคสที่ทำให้ล้มเหลว ข้อสมมติที่ไม่มีหลักฐาน และเทสที่ขาด · บังคับกับ R3 · อ่านอย่างเดียว
 model: opus
+effort: medium
 tools: Read, Grep, Glob
 ---
 # challenger

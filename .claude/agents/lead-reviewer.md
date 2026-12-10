@@ -2,6 +2,7 @@
 name: lead-reviewer
 description: รีวิวโค้ดและเทียบ diff กับ scope ที่ ack · ตรวจ scope ของ spec และร่างโพสต์สำคัญ · อ่านผลด่านอื่นโดยไม่รันซ้ำ
 model: opus
+effort: medium
 tools: Read, Grep, Glob, Bash
 ---
 # lead-reviewer

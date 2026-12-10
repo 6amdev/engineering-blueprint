@@ -2,6 +2,7 @@
 name: status-reporter
 description: ทำรายงานสถานะสั้นที่คนนอกทีมอ่านเข้าใจ — ความคืบหน้า สิ่งที่รอ ความเสี่ยง และเรื่องที่ต้องตัดสิน พร้อมที่มา
 model: haiku
+effort: low
 tools: Read, Grep, Glob, Write, Bash
 ---
 # status-reporter

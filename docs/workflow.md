@@ -23,10 +23,10 @@ planning ─▶ 0 intake ─▶ 1 requirements ─▶ 2 spec ─▶ 3 design ─
 
 | ขั้น | ทำอะไร | skill / agent | ออกจากขั้นเมื่อ | งานเล็กข้ามได้? |
 |---|---|---|---|---|
-| 0 intake | ถามครบตาม `docs/intake-map.md` ถึง tech stack · ได้ brief · เลือก lane · ตั้งระดับ R · เปิดด่านเงื่อนไข | `intake` · `grill` · intake-analyst | brief ผ่าน **DoR** + owner ยืนยัน | ไม่ |
+| 0 intake | ถามครบตาม `docs/intake-map.md` ถึง tech stack · ได้ brief · เลือก lane · ตั้งระดับ R · เปิดด่านเงื่อนไข · **งานซับซ้อน = grill ทุกครั้ง** (บรรทัด `grill:` ใน brief · `gate.mjs` บังคับที่ R2/R3) | `intake` · `grill` · intake-analyst | brief ผ่าน **DoR** + owner ยืนยัน | ไม่ |
 | 1 requirements | PRD + user stories + Given/When/Then | `requirements` · intake-analyst | owner ack | ได้ (brief พอ) ถ้า R1 |
-| 2 spec | spec + oracle + รายการเทส · challenger ค้าน (R2/R3 บังคับ) | `spec` · solution-architect · challenger · lead-reviewer | Owner-reviewer ack scope (GATE-SPEC) | ได้ถ้า R1 |
-| 3 design | ADR + design brief 5–8 บรรทัด · มีหน้าจอ: เลือกจากภาพร่าง | `design` · `ui-design` · solution-architect | review ผ่าน + คำว่า **"go"** (GATE-DESIGN) | ได้ถ้า R1 |
+| 2 spec | grill brief เทียบโค้ดและเอกสารก่อน → spec + oracle + รายการเทส · challenger ค้าน (R2/R3 บังคับ) | `spec` · solution-architect · challenger · lead-reviewer | Owner-reviewer ack scope (GATE-SPEC) | ได้ถ้า R1 |
+| 3 design | grill spec เทียบโค้ด stack และ ADR ก่อน → ADR + design brief 5–8 บรรทัด · มีหน้าจอ: เลือกจากภาพร่าง | `design` · `ui-design` · solution-architect | review ผ่าน + คำว่า **"go"** (GATE-DESIGN) | ได้ถ้า R1 |
 | 4 build | เทส RED → โค้ด → refactor | `tdd` · implementer | เทสใหม่ผ่าน · ไม่มีเทสที่เคยผ่านแล้วกลับมาไม่ผ่าน | ไม่ |
 | 5 gates | ด่านเสมอ + ด่านเงื่อนไขที่เปิดไว้ตอน intake | `gate-check` · `code-review` · `security-review` · agent ตามด่าน (`docs/gates.md`) | ทุกด่านที่เปิด = ผ่าน | ไม่ |
 | 6 UAT | ประกาศ sha + ช่วงเวลา → ขึ้น UAT → L2 + หน้าจริง (เมื่อ UI เปลี่ยน) | `uat` · uat-release · qa-engineer | เกณฑ์ผ่านทุกข้อบน UAT | ไม่ (hotfix ย่อช่วงเวลาได้) |

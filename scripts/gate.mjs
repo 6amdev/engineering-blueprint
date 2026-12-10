@@ -214,7 +214,10 @@ function openQuestions(o, staged) {
     if (!text) return [`ไม่พบ ${f || 'brief (--brief)'}`];
     if (!/^[^#>\s].*\S/m.test(text)) return [`${f} ยังว่าง`];
     const n = text.split('\n').filter((l) => !l.startsWith('>') && (/❓|<(\.\.\.|…)>|<[^<>]*[\u0E01-\u0E4E][^<>]*>/.test(l.replace(/`[^`]*`/g, '')) || (f !== o.brief && /^\|[^|]*\|[^|]*\|\s*\|[^|]*\|[^|]*\|/.test(l)))).length;
-    return n ? [`${f} ยังมีข้อที่ไม่ได้ตอบ ${n} บรรทัด (❓ · <ช่องแม่แบบ> · คำตอบว่าง)`] : [];
+    if (n) return [`${f} ยังมีข้อที่ไม่ได้ตอบ ${n} บรรทัด (❓ · <ช่องแม่แบบ> · คำตอบว่าง)`];
+    // งานซับซ้อน (R2/R3) ต้อง grill เอกสารเทียบโค้ดและเอกสารจริงก่อน go (skill grill · docs/workflow.md)
+    if (f === o.brief && o.risk !== 'R1' && !/^[^\S\n]*[-*+]?[^\S\n]*\**grill\**[^\S\n]*[:：][^\S\n]*\S/mi.test(text)) return [`${f}: ${o.risk} ต้อง grill ก่อน go · ไล่ด้วย skill grill แล้วใส่บรรทัด "- grill: <วันที่> · ถาม <n> · ตอบจาก repo <n> · แก้ <ไฟล์>"`];
+    return [];
   });
 }
 

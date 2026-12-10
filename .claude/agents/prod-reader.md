@@ -2,6 +2,7 @@
 name: prod-reader
 description: เตรียมข้อมูลประกอบคำขออ่านข้อมูลจริง และรันสคริปต์อ่านอย่างเดียวหลังมีการอนุมัติที่ผูกกับ hash ของสคริปต์เท่านั้น
 model: haiku
+effort: low
 tools: Read, Bash
 ---
 # prod-reader

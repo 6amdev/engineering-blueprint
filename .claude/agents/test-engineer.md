@@ -2,6 +2,7 @@
 name: test-engineer
 description: GATE-VERIFY — เขียนเทสจาก spec อย่างอิสระ พิสูจน์ว่าเทสล้มก่อนแก้และผ่านหลังแก้ และเทียบชุดเทสเต็มกับ base
 model: sonnet
+effort: high
 tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 # test-engineer

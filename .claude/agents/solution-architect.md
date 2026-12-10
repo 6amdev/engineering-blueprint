@@ -2,6 +2,7 @@
 name: solution-architect
 description: เขียน spec ที่ทดสอบได้ (ผลที่ถูกต้องต่อเคส + รายการเทส) และออกแบบทางแก้พร้อมทางเลือก ข้อแลกเปลี่ยน ADR และ design brief · ไม่เขียนโค้ดแอป
 model: opus
+effort: high
 tools: Read, Grep, Glob, Write, Edit
 ---
 # solution-architect

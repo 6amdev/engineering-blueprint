@@ -2,6 +2,7 @@
 name: security-engineer
 description: GATE-SEC ตาม OWASP Top 10/ASVS ลึกตามระดับ R · GATE-PRIVACY เมื่อมีข้อมูลส่วนบุคคล · GATE-DEPS เมื่อเพิ่มหรืออัป dependency
 model: opus
+effort: high
 tools: Read, Grep, Glob, Bash
 ---
 # security-engineer

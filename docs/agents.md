@@ -27,17 +27,27 @@
 - folder ร่วม: ห้าม `git stash` / `reset` / `checkout` / switch branch (ทำลายงานคนอื่น) · แยกจริงใช้ `git worktree` (ดู `docs/git.md`)
 - WIP limit ต่อคน / ต่อทีม ตั้งใน skill `planning`
 
-## roster + model
-| งาน | agent | model |
-|---|---|---|
-| ออกแบบ · ค้านแบบ | solution-architect · challenger | ตัวแรงสุด |
-| รีวิว · ความปลอดภัย · regression | lead-reviewer · security-engineer · regression-tester | ตัวแรงสุด |
-| ซ้อมก่อนส่งคน | approval-rehearsal · runbook-rehearsal | ตัวแรงสุด |
-| เขียนโค้ดและเทสตาม spec | implementer · test-engineer | ตัวกลาง |
-| ทดสอบหน้าจริง · ขึ้น UAT · หาต้นเหตุ | qa-engineer · uat-release · root-cause-analyst | ตัวกลาง |
-| รับคำขอ · เอกสาร · สรุปสถานะ · อ่านข้อมูลที่อนุมัติแล้ว | intake-analyst · tech-writer · status-reporter · prod-reader | ตัวเล็ก |
+## roster + model และ effort (owner, 2026-12-10)
+หลัก: ตัวแรงเฉพาะงานที่ "พลาดแล้วแพงและคนตรวจยาก" (ออกแบบ · ความปลอดภัย · ค้าน) · งานตาม spec ใช้ตัวกลาง แต่คิดลึกเมื่อเป็นด่านพิสูจน์ (เทส) · งานจด/สรุปใช้ตัวเล็ก · **R3 ยกขึ้นอัตโนมัติ** ใน workflow
 
-ระบุ model ทุกครั้งที่เรียก sub-agent · ชื่อ model จริงตั้งในไฟล์ agent (`.claude/agents/*.md` → `model:`)
+| agent | model | effort | R3 ใน workflow | เหตุผล |
+|---|---|---|---|---|
+| solution-architect | opus | high | — | spec/แบบผิด = ทุกขั้นถัดไปผิด · grill เทียบโค้ด |
+| security-engineer | opus | high | — | ช่องโหว่หลุด = แพงสุด |
+| challenger | opus | medium | effort high | รันหลายตัวพร้อมกัน · R3 คิดลึก |
+| lead-reviewer | opus | medium | effort high | อ่าน diff + spec |
+| test-engineer · regression-tester | sonnet | high | opus | ด่านพิสูจน์: บั๊กลอง ชุดเทสเต็ม |
+| implementer · root-cause-analyst | sonnet | medium | opus | ทำตาม spec ที่ชัดแล้ว · ต้นเหตุ R3 ต้องเฉียบ |
+| runbook-rehearsal · approval-rehearsal | sonnet | medium | opus | ไล่ checklist · R3 ขึ้นจริงเสี่ยง |
+| qa-engineer · uat-release | sonnet | medium | — | เดินหน้าจริง · ขึ้น UAT ตามขั้น |
+| intake-analyst | sonnet | medium | — | ขั้น 0 ตัดสิน lane/R · พลาดแล้วลามทั้งงาน |
+| tech-writer | sonnet | low | — | เขียนไทยให้อ่านง่าย ไม่ต้องคิดลึก |
+| status-reporter · prod-reader | haiku | low | — | สรุป/อ่านตามคำสั่ง |
+| ขั้นจด/อ่านไฟล์ใน workflow (อ่านการ์ด · บันทึกผลด่าน · check) | haiku | low | — | กลไกล้วน |
+
+- ค่าอยู่ในไฟล์ agent (`.claude/agents/*.md` → `model:` `effort:`) · ยกระดับ R3 อยู่ใน `UP` ของแต่ละ workflow · เทส `npm run workflow:test` ตรวจว่าครบและค่าใช้ได้
+- เรียก sub-agent เองนอก workflow: ระบุ model ทุกครั้ง ใช้ตารางนี้ · R3 ยกตามคอลัมน์ R3
+- อยากประหยัดอีก: ลด effort ก่อนลด model · ห้ามลด security-engineer และ solution-architect
 
 ## brief ที่ดี (ให้ sub-agent / session ใหม่)
 - **ที่มาของทุกคำสั่ง:** อ้างเลขข้อ spec / AC / finding · สิ่งที่ไม่มีใน spec = ไม่สั่ง ไป lane `change` (session หลักก็ทำ scope บานได้)

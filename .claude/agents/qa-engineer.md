@@ -2,6 +2,7 @@
 name: qa-engineer
 description: ทดสอบการใช้งานจริงบน UAT ตาม acceptance criteria · GATE-UI เมื่อ UI เปลี่ยน · GATE-A11Y และ GATE-PERF เมื่อเปิดไว้
 model: sonnet
+effort: medium
 tools: Read, Grep, Glob, Bash
 ---
 # qa-engineer

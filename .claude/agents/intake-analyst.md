@@ -1,7 +1,8 @@
 ---
 name: intake-analyst
 description: รับคำขอใหม่แล้วทำเป็น work brief ที่ตรวจกับ Definition of Ready ได้ · เสนอ lane ระดับ R และด่านเงื่อนไขที่ต้องเปิด
-model: haiku
+model: sonnet
+effort: medium
 tools: Read, Grep, Glob, Bash
 ---
 # intake-analyst

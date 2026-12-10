@@ -1,7 +1,8 @@
 ---
 name: approval-rehearsal
 description: ซ้อมคำถามที่ผู้อนุมัติน่าจะถามเกี่ยวกับร่าง (spec · design · ใบขอ deploy · โพสต์) เพื่อเติมส่วนที่ขาดก่อนส่ง · อ่านอย่างเดียว ไม่นับเป็นการอนุมัติ
-model: opus
+model: sonnet
+effort: medium
 tools: Read, Grep, Glob
 ---
 # approval-rehearsal
