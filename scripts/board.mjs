@@ -52,24 +52,24 @@ const adapters = {
     post(id, text) {
       const f = cardFile(id);
       fs.mkdirSync(path.dirname(f), { recursive: true });
-      if (!fs.existsSync(f)) fs.writeFileSync(f, `# ${id}\n`);
+      try { fs.writeFileSync(f, `# ${id}\n`, { flag: 'wx' }); } catch (e) { if (e.code !== 'EEXIST') throw e; } // สร้างเมื่อยังไม่มี ในขั้นเดียว
       fs.appendFileSync(f, localBlock(text));
       console.log(`OK posted → ${rel(f)}`);
     },
     read(id) {
       const f = cardFile(id);
-      if (!fs.existsSync(f)) die(`ไม่พบการ์ด ${rel(f)}`, 1);
-      const blocks = fs.readFileSync(f, 'utf8').split(BLOCK).slice(1);
+      let text;
+      try { text = fs.readFileSync(f, 'utf8'); } catch (e) { if (e.code === 'ENOENT') die(`ไม่พบการ์ด ${rel(f)}`, 1); throw e; }
+      const blocks = text.split(BLOCK).slice(1);
       if (!blocks.length) console.log(`(การ์ด ${id} ยังไม่มีความเห็น)`);
       for (const b of blocks.slice(-last)) console.log(`---\n${b.trimEnd()}\n`);
     },
     create(id, title) {
       const f = cardFile(id);
-      if (fs.existsSync(f)) die(`มีการ์ด ${id} อยู่แล้ว`, 1);
       const lane = opt('--lane', 'feature');
       if (!LANES.includes(lane)) die(`lane "${lane}" ไม่รู้จัก (${LANES.join(' · ')})`);
       fs.mkdirSync(path.dirname(f), { recursive: true });
-      fs.writeFileSync(f, `# ${id} · ${title}\n\n- lane: ${lane}\n- R: ${opt('--risk', 'R?')}\n- status: intake\n- created: ${new Date().toISOString().slice(0, 10)}\n`);
+      try { fs.writeFileSync(f, `# ${id} · ${title}\n\n- lane: ${lane}\n- R: ${opt('--risk', 'R?')}\n- status: intake\n- created: ${new Date().toISOString().slice(0, 10)}\n`, { flag: 'wx' }); } catch (e) { if (e.code === 'EEXIST') die(`มีการ์ด ${id} อยู่แล้ว`, 1); throw e; }
       console.log(`OK created → ${rel(f)}`);
     },
   },

@@ -15,7 +15,7 @@ const C = {
 };
 const SANS = "'IBM Plex Sans Thai','Noto Sans Thai','Leelawadee UI','Thonburi',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
 const MONO = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace";
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 // ความกว้างโดยประมาณ (สระบน/ล่างและวรรณยุกต์ไทยไม่กินที่) ใช้เผื่อที่ ไม่ต้องเป๊ะ
 const width = (s, size, mono) => [...String(s)].reduce((w, ch) => w + (/[ัิ-ฺ็-๎]/.test(ch) ? 0 : mono ? 0.61 : /[฀-๿]/.test(ch) ? 0.6 : 0.57), 0) * size;

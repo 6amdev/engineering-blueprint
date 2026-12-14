@@ -77,7 +77,8 @@ const readText = (file, staged) => {
   return t === null ? null : t.replace(/^﻿/, '').replace(/\r/g, '');
 };
 function parseCard(text) {
-  const head = (text ?? '').split(/\n---\n/)[0].replace(/<!--(?:-?>|[\s\S]*?-->)/g, '');
+  let head = (text ?? '').split(/\n---\n/)[0], prev;
+  do { prev = head; head = head.replace(/<!--(?:-?>|[\s\S]*?-->)/g, ''); } while (head !== prev); // ลบซ้ำจนนิ่ง: comment ซ้อนกันไม่เหลือเศษ
   const all = (k) => [...head.matchAll(new RegExp(`^[^\\S\\n]*[-*+][^\\S\\n]*\\**${k}\\**[^\\S\\n]*[:：]\\**[^\\S\\n]*(.*?)[^\\S\\n]*$`, 'gmi'))].map((m) => m[1]);
   const dup = ['lane', 'R', 'status'].filter((k) => all(k).length > 1);
   return { exists: text !== null && text !== undefined, lane: all('lane')[0] ?? null, risk: all('R')[0] ?? null, status: all('status')[0]?.toLowerCase() || null, dup };
@@ -399,7 +400,8 @@ function main() {
   if (!SHAPE[e.t](e)) die('ค่าไม่ครบหรือไม่ถูกต้อง (ดูหัวไฟล์)');
   const f = path.join(ROOT, gateFile(card));
   fs.mkdirSync(path.dirname(f), { recursive: true });
-  const had = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
+  let had = '';
+  try { had = fs.readFileSync(f, 'utf8'); } catch (err) { if (err.code !== 'ENOENT') throw err; }
   fs.appendFileSync(f, `${had && !had.endsWith('\n') ? '\n' : ''}${JSON.stringify(e)}\n`);
   console.log(`OK ${cmd} → ${gateFile(card)}`);
   const after = load(card, false);

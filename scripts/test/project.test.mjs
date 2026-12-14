@@ -25,7 +25,7 @@ function setup(t) {
   assert.equal(made.status, 0, made.stderr);
   const at = (dir) => ({
     dir, read: (f) => fs.readFileSync(path.join(dir, f), 'utf8').replace(/\r\n/g, '\n'), has: (f) => fs.existsSync(path.join(dir, f)),
-    edit: (f, fn) => { const p = path.join(dir, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, fn(fs.existsSync(p) ? fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n') : '')); },
+    edit: (f, fn) => { const p = path.join(dir, f); fs.mkdirSync(path.dirname(p), { recursive: true }); let s = ''; try { s = fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n'); } catch (e) { if (e.code !== 'ENOENT') throw e; } fs.writeFileSync(p, fn(s)); },
     commit: () => { git(dir, 'add', '-A'); git(dir, '-c', 'core.hooksPath=', 'commit', '-q', '-m', 'chore: x'); return git(dir, 'rev-parse', 'HEAD'); },
     git: (...a) => git(dir, ...a),
   });
@@ -52,7 +52,7 @@ test('upgrade: ไม่แก้ = แทนที่ · แก้คนละ�
   pj.edit('docs/HANDOFF.md', () => 'ของโปรเจกต์\n'); pj.edit('src/a.mjs', () => 'export {};\n');
   fs.rmSync(path.join(pj.dir, 'templates/retro.md')); pj.commit();
 
-  bp.edit('docs/gates.md', (s) => s.replace('\n', '\nบรรทัดใหม่จาก blueprint\n')); bp.edit('docs/uat.md', (s) => `${s}\nใหม่\n`); bp.edit('docs/HANDOFF.md', (s) => `${s}\nของตัวหลัก\n`);
+  bp.edit('docs/gates.md', (s) => s.replace(/^.*\n/, (l) => `${l}บรรทัดใหม่จาก blueprint\n`)); bp.edit('docs/uat.md', (s) => `${s}\nใหม่\n`); bp.edit('docs/HANDOFF.md', (s) => `${s}\nของตัวหลัก\n`);
   bp.edit('package.json', (s) => { const p = JSON.parse(s); p.scripts.newtool = 'node x'; return JSON.stringify(p, null, 2); });
   bp.edit('templates/retro.md', (s) => `${s}\nx\n`); bp.edit('docs/new.md', () => 'ใหม่\n'); fs.rmSync(path.join(bp.dir, 'templates/postmortem.md')); bp.edit('VERSION', () => '9.9.9\n');
   const head = bp.commit();

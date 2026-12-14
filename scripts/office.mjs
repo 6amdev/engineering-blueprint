@@ -22,7 +22,8 @@ const HOOK_CMD = 'node "$CLAUDE_PROJECT_DIR/scripts/hooks/office-hook.mjs"';
 
 function setHooks(on) {
   const f = path.join(ROOT, '.claude', 'settings.local.json');
-  const s = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {};
+  let s = {};
+  try { s = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { if (e.code !== 'ENOENT') throw e; } // อ่านครั้งเดียว ไม่เช็คก่อน (กัน race)
   s.hooks ??= {};
   for (const ev of EVENTS) {
     const kept = (s.hooks[ev] ?? []).filter((g) => !g.hooks?.some((h) => h.command === HOOK_CMD));

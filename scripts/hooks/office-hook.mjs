@@ -13,10 +13,17 @@ try {
   const root = process.env.CLAUDE_PROJECT_DIR || payload.cwd || process.cwd();
   const file = path.join(root, '.office', 'events.jsonl');
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.appendFileSync(file, `${JSON.stringify(eventLine(payload, new Date().toISOString()))}\n`);
-  if (fs.statSync(file).size > MAX) {
-    const lines = fs.readFileSync(file, 'utf8').split('\n');
-    fs.writeFileSync(file, lines.slice(Math.floor(lines.length / 2)).join('\n'));
-  }
+  let keep = null;
+  const fd = fs.openSync(file, 'a+'); // เขียน + วัดขนาดผ่าน fd เดียว ไม่เช็คชื่อไฟล์ก่อนใช้ (กัน race)
+  try {
+    fs.writeSync(fd, `${JSON.stringify(eventLine(payload, new Date().toISOString()))}\n`);
+    const { size } = fs.fstatSync(fd);
+    if (size > MAX) {
+      const buf = Buffer.alloc(size);
+      fs.readSync(fd, buf, 0, size, 0);
+      keep = buf.toString('utf8').split('\n');
+    }
+  } finally { fs.closeSync(fd); }
+  if (keep) fs.writeFileSync(file, keep.slice(Math.floor(keep.length / 2)).join('\n')); // Windows ตัด fd แบบ append ไม่ได้ จึงเขียนทับหลังปิด
 } catch { /* ห้องทำงานเป็นของเสริม ห้ามทำให้งานหลักสะดุด */ }
 process.exit(0);
